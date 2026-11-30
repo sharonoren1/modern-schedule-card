@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.0.2';
+const CARD_VERSION = '1.1.0';
 
 const RTL_LANGS = new Set(['he']);
 
@@ -18,26 +18,38 @@ const TRANSLATIONS = {
     onLabel: 'ON',
     offLabel: 'OFF',
     minShort: 'm',
+    hourShort: 'h',
+    inPrefix: 'in',
+    pastLabel: 'passed',
+    todayBtn: 'Today',
+    tomorrowBtn: 'Tomorrow',
+    shabbatInBtn: 'Shabbat In',
+    shabbatOutBtn: 'Shabbat Out',
     beforeIn: 'before candle lighting',
     afterOut: 'after havdalah',
     beforeOut: 'before havdalah',
     afterIn: 'after candle lighting',
     lockedNotice: 'Locked during Issur Melacha',
-    noSlots: 'Configure time slots in the visual editor',
+    noSlots: 'Select an entity or add time windows in the visual editor',
     turnOn: 'Turn On',
     turnOff: 'Turn Off',
-    unavailable: 'Unavailable',
+    saving: 'Saving...',
     edGeneral: 'General & Shabbat Integration',
     edName: 'Card Title',
-    edOptionalName: 'Shabbat Timer',
+    edOptionalName: 'Schedule & Shabbat Timer',
     edLanguage: 'Language',
     edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Target Entity (optional)',
+    edPrimaryEntity: 'Primary DateTime / Time Entity (optional)',
+    edTargetEntity: 'Target Controlled Entity (optional)',
     edIssurEntity: 'Issur Melacha Sensor (Jewish Calendar)',
     edStartEntity: 'Candle Lighting / Shabbat Start Sensor',
     edEndEntity: 'Havdalah / Shabbat End Sensor',
     edNone: '-- None --',
     edStepMinutes: 'Minute Step (+/-)',
+    edHourStep: 'Hour Step (+/-)',
+    edCommitDelay: 'Save Delay (ms, 0 = instant)',
+    edShowRelative: 'Show relative time remaining',
+    edQuickButtons: 'Show quick jump buttons (Today / Tomorrow / Shabbat)',
     edLockIssur: 'Lock controls during Issur Melacha',
     edShowShabbatTimes: 'Show Shabbat In/Out times',
     edCompact: 'Compact Mode',
@@ -68,26 +80,38 @@ const TRANSLATIONS = {
     onLabel: 'הדלקה',
     offLabel: 'כיבוי',
     minShort: 'דק׳',
+    hourShort: 'שע׳',
+    inPrefix: 'בעוד',
+    pastLabel: 'עבר',
+    todayBtn: 'היום',
+    tomorrowBtn: 'מחר',
+    shabbatInBtn: 'כניסת שבת',
+    shabbatOutBtn: 'מוצאי שבת',
     beforeIn: 'לפני כניסת שבת',
     afterOut: 'אחרי צאת שבת',
     beforeOut: 'לפני צאת שבת',
     afterIn: 'אחרי כניסת שבת',
     lockedNotice: 'נעול בזמן איסור מלאכה',
-    noSlots: 'הגדר חלונות זמן בעורך הוויזואלי',
+    noSlots: 'בחר ישות זמן או הוסף חלונות זמן בעורך הוויזואלי',
     turnOn: 'הדלק',
     turnOff: 'כבה',
-    unavailable: 'לא זמין',
+    saving: 'שומר...',
     edGeneral: 'הגדרות כלליות ואינטגרציית שבת',
     edName: 'כותרת הכרטיס',
-    edOptionalName: 'שעון שבת',
+    edOptionalName: 'שעון שבת ומתזמן',
     edLanguage: 'שפה',
     edAuto: 'אוטומטי (Home Assistant)',
+    edPrimaryEntity: 'ישות תאריך/שעה ראשית (אופציונלי)',
     edTargetEntity: 'ישות נשלטת (אופציונלי)',
     edIssurEntity: 'חיישן איסור מלאכה (Jewish Calendar)',
     edStartEntity: 'חיישן כניסת שבת (Candle Lighting)',
     edEndEntity: 'חיישן צאת שבת (Havdalah)',
     edNone: '-- ללא --',
     edStepMinutes: 'קפיצת דקות (+/-)',
+    edHourStep: 'קפיצת שעות (+/-)',
+    edCommitDelay: 'השהיית שמירה (מילישניות, 0 = מיידי)',
+    edShowRelative: 'הצג זמן יחסי נותר',
+    edQuickButtons: 'הצג כפתורי קיצור מהיר (היום / מחר / שבת)',
     edLockIssur: 'נעל שינויים ידניים בזמן איסור מלאכה',
     edShowShabbatTimes: 'הצג שעות כניסת ויציאת שבת',
     edCompact: 'מצב קומפקטי',
@@ -118,26 +142,38 @@ const TRANSLATIONS = {
     onLabel: 'ВКЛ',
     offLabel: 'ВЫКЛ',
     minShort: 'м',
+    hourShort: 'ч',
+    inPrefix: 'через',
+    pastLabel: 'прошло',
+    todayBtn: 'Сегодня',
+    tomorrowBtn: 'Завтра',
+    shabbatInBtn: 'Вход Шаббата',
+    shabbatOutBtn: 'Исход Шаббата',
     beforeIn: 'до зажигания',
     afterOut: 'после авдалы',
     beforeOut: 'до авдалы',
     afterIn: 'после зажигания',
     lockedNotice: 'Заблокировано в Шаббат',
-    noSlots: 'Настройте интервалы в визуальном редакторе',
+    noSlots: 'Выберите объект или добавьте интервалы в редакторе',
     turnOn: 'Включить',
     turnOff: 'Выключить',
-    unavailable: 'Недоступно',
+    saving: 'Сохранение...',
     edGeneral: 'Общие настройки и Шаббат',
     edName: 'Заголовок карточки',
-    edOptionalName: 'Таймер Шаббата',
+    edOptionalName: 'Таймер и расписание',
     edLanguage: 'Язык',
     edAuto: 'Авто (Home Assistant)',
+    edPrimaryEntity: 'Основной объект даты/времени (опц.)',
     edTargetEntity: 'Целевой объект (опц.)',
     edIssurEntity: 'Датчик Исур Мелаха (Jewish Calendar)',
     edStartEntity: 'Датчик зажигания свечей',
     edEndEntity: 'Датчик Авдалы',
     edNone: '-- Нет --',
     edStepMinutes: 'Шаг минут (+/-)',
+    edHourStep: 'Шаг часов (+/-)',
+    edCommitDelay: 'Задержка сохранения (мс, 0 = сразу)',
+    edShowRelative: 'Показывать оставшееся время',
+    edQuickButtons: 'Кнопки быстрого перехода (Сегодня / Завтра / Шаббат)',
     edLockIssur: 'Блокировать управление в Шаббат',
     edShowShabbatTimes: 'Показать время входа и выхода',
     edCompact: 'Компактный режим',
@@ -160,256 +196,6 @@ const TRANSLATIONS = {
     edRemove: 'Удалить',
     edDragReorder: 'Перетащите для сортировки',
   },
-  fr: {
-    issurActive: 'Chabbat actif',
-    chol: 'Semaine',
-    shabbatIn: 'Entrée',
-    shabbatOut: 'Sortie',
-    onLabel: 'ON',
-    offLabel: 'OFF',
-    minShort: 'm',
-    beforeIn: 'avant entrée',
-    afterOut: 'après sortie',
-    beforeOut: 'avant sortie',
-    afterIn: 'après entrée',
-    lockedNotice: 'Verrouillé pendant Chabbat',
-    noSlots: 'Configurez les plages horaires dans l’éditeur',
-    turnOn: 'Allumer',
-    turnOff: 'Éteindre',
-    unavailable: 'Indisponible',
-    edGeneral: 'Paramètres généraux & Chabbat',
-    edName: 'Titre de la carte',
-    edOptionalName: 'Minuterie Chabbat',
-    edLanguage: 'Langue',
-    edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Entité cible (optionnel)',
-    edIssurEntity: 'Capteur Issur Melacha (Jewish Calendar)',
-    edStartEntity: 'Capteur allumage des bougies',
-    edEndEntity: 'Capteur Havdalah',
-    edNone: '-- Aucun --',
-    edStepMinutes: 'Pas des minutes (+/-)',
-    edLockIssur: 'Verrouiller pendant Issur Melacha',
-    edShowShabbatTimes: 'Afficher heures entrée/sortie',
-    edCompact: 'Mode compact',
-    edHaptic: 'Retour haptique',
-    edSlots: 'Plages horaires',
-    edAddSlot: '+ Ajouter une plage',
-    edSlotName: 'Nom de la plage',
-    edSlotEnableEntity: 'Interrupteur de plage',
-    edStartSection: 'Heure d’allumage (ON)',
-    edEndSection: 'Heure d’extinction (OFF)',
-    edModeFixed: 'Heure fixe (input_datetime / time)',
-    edModeOffset: 'Relatif à Chabbat (minutes)',
-    edTimeEntity: 'Entité heure',
-    edOffsetEntity: 'Entité minutes (number.*)',
-    edOffsetRef: 'Point de référence',
-    edRefBeforeIn: 'Minutes AVANT entrée Chabbat',
-    edRefAfterIn: 'Minutes APRÈS entrée Chabbat',
-    edRefBeforeOut: 'Minutes AVANT sortie Chabbat',
-    edRefAfterOut: 'Minutes APRÈS sortie Chabbat',
-    edRemove: 'Supprimer',
-    edDragReorder: 'Glisser pour réorganiser',
-  },
-  de: {
-    issurActive: 'Schabbat aktiv',
-    chol: 'Wochentag',
-    shabbatIn: 'Beginn',
-    shabbatOut: 'Ende',
-    onLabel: 'EIN',
-    offLabel: 'AUS',
-    minShort: 'm',
-    beforeIn: 'vor Beginn',
-    afterOut: 'nach Ende',
-    beforeOut: 'vor Ende',
-    afterIn: 'nach Beginn',
-    lockedNotice: 'Während Schabbat gesperrt',
-    noSlots: 'Zeitfenster im visuellen Editor konfigurieren',
-    turnOn: 'Einschalten',
-    turnOff: 'Ausschalten',
-    unavailable: 'Nicht verfügbar',
-    edGeneral: 'Allgemein & Schabbat-Integration',
-    edName: 'Kartentitel',
-    edOptionalName: 'Schabbat-Zeitschaltuhr',
-    edLanguage: 'Sprache',
-    edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Ziel-Entität (optional)',
-    edIssurEntity: 'Issur-Melacha-Sensor (Jewish Calendar)',
-    edStartEntity: 'Kerzenzünden-Sensor',
-    edEndEntity: 'Hawdala-Sensor',
-    edNone: '-- Keiner --',
-    edStepMinutes: 'Minutenschritt (+/-)',
-    edLockIssur: 'Steuerung während Schabbat sperren',
-    edShowShabbatTimes: 'Schabbat Beginn/Ende anzeigen',
-    edCompact: 'Kompaktmodus',
-    edHaptic: 'Haptisches Feedback',
-    edSlots: 'Zeitfenster',
-    edAddSlot: '+ Zeitfenster hinzufügen',
-    edSlotName: 'Fenstername',
-    edSlotEnableEntity: 'Aktivierungsschalter',
-    edStartSection: 'Einschaltzeit (ON)',
-    edEndSection: 'Ausschaltzeit (OFF)',
-    edModeFixed: 'Feste Uhrzeit (input_datetime / time)',
-    edModeOffset: 'Relativ zu Schabbat (Minuten)',
-    edTimeEntity: 'Zeit-Entität',
-    edOffsetEntity: 'Minuten-Entität (number.*)',
-    edOffsetRef: 'Bezugspunkt',
-    edRefBeforeIn: 'Minuten VOR Schabbat-Beginn',
-    edRefAfterIn: 'Minuten NACH Schabbat-Beginn',
-    edRefBeforeOut: 'Minuten VOR Schabbat-Ende',
-    edRefAfterOut: 'Minuten NACH Schabbat-Ende',
-    edRemove: 'Entfernen',
-    edDragReorder: 'Zum Sortieren ziehen',
-  },
-  es: {
-    issurActive: 'Shabat activo',
-    chol: 'Día hábil',
-    shabbatIn: 'Entrada',
-    shabbatOut: 'Salida',
-    onLabel: 'ON',
-    offLabel: 'OFF',
-    minShort: 'm',
-    beforeIn: 'antes de entrada',
-    afterOut: 'después de salida',
-    beforeOut: 'antes de salida',
-    afterIn: 'después de entrada',
-    lockedNotice: 'Bloqueado durante Shabat',
-    noSlots: 'Configura franjas horarias en el editor visual',
-    turnOn: 'Encender',
-    turnOff: 'Apagar',
-    unavailable: 'No disponible',
-    edGeneral: 'General e integración Shabat',
-    edName: 'Título de la tarjeta',
-    edOptionalName: 'Temporizador Shabat',
-    edLanguage: 'Idioma',
-    edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Entidad objetivo (opcional)',
-    edIssurEntity: 'Sensor Issur Melacha (Jewish Calendar)',
-    edStartEntity: 'Sensor encendido de velas',
-    edEndEntity: 'Sensor Havdalá',
-    edNone: '-- Ninguno --',
-    edStepMinutes: 'Paso de minutos (+/-)',
-    edLockIssur: 'Bloquear controles durante Shabat',
-    edShowShabbatTimes: 'Mostrar horas de entrada/salida',
-    edCompact: 'Modo compacto',
-    edHaptic: 'Respuesta háptica',
-    edSlots: 'Franjas horarias',
-    edAddSlot: '+ Añadir franja',
-    edSlotName: 'Nombre de la franja',
-    edSlotEnableEntity: 'Interruptor de franja',
-    edStartSection: 'Hora de encendido (ON)',
-    edEndSection: 'Hora de apagado (OFF)',
-    edModeFixed: 'Hora fija (input_datetime / time)',
-    edModeOffset: 'Relativo a Shabat (minutos)',
-    edTimeEntity: 'Entidad de hora',
-    edOffsetEntity: 'Entidad de minutos (number.*)',
-    edOffsetRef: 'Punto de referencia',
-    edRefBeforeIn: 'Minutos ANTES de entrada',
-    edRefAfterIn: 'Minutos DESPUÉS de entrada',
-    edRefBeforeOut: 'Minutos ANTES de salida',
-    edRefAfterOut: 'Minutos DESPUÉS de salida',
-    edRemove: 'Eliminar',
-    edDragReorder: 'Arrastrar para reordenar',
-  },
-  it: {
-    issurActive: 'Shabbat attivo',
-    chol: 'Feriale',
-    shabbatIn: 'Ingresso',
-    shabbatOut: 'Uscita',
-    onLabel: 'ON',
-    offLabel: 'OFF',
-    minShort: 'm',
-    beforeIn: 'prima ingresso',
-    afterOut: 'dopo uscita',
-    beforeOut: 'prima uscita',
-    afterIn: 'dopo ingresso',
-    lockedNotice: 'Bloccato durante Shabbat',
-    noSlots: 'Configura le fasce orarie nell’editor visivo',
-    turnOn: 'Accendi',
-    turnOff: 'Spegni',
-    unavailable: 'Non disponibile',
-    edGeneral: 'Generale e integrazione Shabbat',
-    edName: 'Titolo scheda',
-    edOptionalName: 'Timer Shabbat',
-    edLanguage: 'Lingua',
-    edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Entità destinazione (opzionale)',
-    edIssurEntity: 'Sensore Issur Melacha (Jewish Calendar)',
-    edStartEntity: 'Sensore accensione candele',
-    edEndEntity: 'Sensore Havdalah',
-    edNone: '-- Nessuno --',
-    edStepMinutes: 'Passo minuti (+/-)',
-    edLockIssur: 'Blocca controlli durante Shabbat',
-    edShowShabbatTimes: 'Mostra orari ingresso/uscita',
-    edCompact: 'Modalità compatta',
-    edHaptic: 'Feedback aptico',
-    edSlots: 'Fasce orarie',
-    edAddSlot: '+ Aggiungi fascia',
-    edSlotName: 'Nome fascia',
-    edSlotEnableEntity: 'Interruttore fascia',
-    edStartSection: 'Ora accensione (ON)',
-    edEndSection: 'Ora spegnimento (OFF)',
-    edModeFixed: 'Ora fissa (input_datetime / time)',
-    edModeOffset: 'Relativo a Shabbat (minuti)',
-    edTimeEntity: 'Entità ora',
-    edOffsetEntity: 'Entità minuti (number.*)',
-    edOffsetRef: 'Punto di riferimento',
-    edRefBeforeIn: 'Minuti PRIMA ingresso',
-    edRefAfterIn: 'Minuti DOPO ingresso',
-    edRefBeforeOut: 'Minuti PRIMA uscita',
-    edRefAfterOut: 'Minuti DOPO uscita',
-    edRemove: 'Rimuovi',
-    edDragReorder: 'Trascina per riordinare',
-  },
-  nl: {
-    issurActive: 'Sjabbat actief',
-    chol: 'Weekdag',
-    shabbatIn: 'Begin',
-    shabbatOut: 'Einde',
-    onLabel: 'AAN',
-    offLabel: 'UIT',
-    minShort: 'm',
-    beforeIn: 'voor begin',
-    afterOut: 'na einde',
-    beforeOut: 'voor einde',
-    afterIn: 'na begin',
-    lockedNotice: 'Vergrendeld tijdens Sjabbat',
-    noSlots: 'Configureer tijdvakken in de visuele editor',
-    turnOn: 'Aanzetten',
-    turnOff: 'Uitzetten',
-    unavailable: 'Niet beschikbaar',
-    edGeneral: 'Algemeen & Sjabbat-integratie',
-    edName: 'Kaarttitel',
-    edOptionalName: 'Sjabbat-schakelklok',
-    edLanguage: 'Taal',
-    edAuto: 'Auto (Home Assistant)',
-    edTargetEntity: 'Doelentiteit (optioneel)',
-    edIssurEntity: 'Issur Melacha-sensor (Jewish Calendar)',
-    edStartEntity: 'Kaarsen aansteken-sensor',
-    edEndEntity: 'Havdala-sensor',
-    edNone: '-- Geen --',
-    edStepMinutes: 'Minutenstap (+/-)',
-    edLockIssur: 'Vergrendel bediening tijdens Sjabbat',
-    edShowShabbatTimes: 'Toon begin-/eindtijden',
-    edCompact: 'Compacte weergave',
-    edHaptic: 'Haptische feedback',
-    edSlots: 'Tijdvakken',
-    edAddSlot: '+ Tijdvak toevoegen',
-    edSlotName: 'Naam tijdvak',
-    edSlotEnableEntity: 'Schakelaar tijdvak',
-    edStartSection: 'Inschakeltijd (ON)',
-    edEndSection: 'Uitschakeltijd (OFF)',
-    edModeFixed: 'Vaste kloktijd (input_datetime / time)',
-    edModeOffset: 'Relatief aan Sjabbat (minuten)',
-    edTimeEntity: 'Tijd-entiteit',
-    edOffsetEntity: 'Minuten-entiteit (number.*)',
-    edOffsetRef: 'Referentiepunt',
-    edRefBeforeIn: 'Minuten VOOR Sjabbat-begin',
-    edRefAfterIn: 'Minuten NA Sjabbat-begin',
-    edRefBeforeOut: 'Minuten VOOR Sjabbat-einde',
-    edRefAfterOut: 'Minuten NA Sjabbat-einde',
-    edRemove: 'Verwijderen',
-    edDragReorder: 'Slepen om te ordenen',
-  },
 };
 
 const LANGUAGE_OPTIONS = [
@@ -417,11 +203,6 @@ const LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English' },
   { code: 'he', label: 'עברית (Hebrew)' },
   { code: 'ru', label: 'Русский (Russian)' },
-  { code: 'fr', label: 'Français (French)' },
-  { code: 'de', label: 'Deutsch (German)' },
-  { code: 'es', label: 'Español (Spanish)' },
-  { code: 'it', label: 'Italiano (Italian)' },
-  { code: 'nl', label: 'Nederlands (Dutch)' },
 ];
 
 const OFFSET_REF_OPTIONS = [
@@ -433,7 +214,6 @@ const OFFSET_REF_OPTIONS = [
 
 const ICONS = {
   candle: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2H9V2zm3 3c-1.1 0-2 .9-2 2 0 .74.4 1.38 1 1.72V10H9v12h6V10h-2V8.72c.6-.34 1-.98 1-1.72 0-1.1-.9-2-2-2zm-1 7h2v8h-2v-8z"/></svg>',
-  clock: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>',
   power: '<svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.27 1.08-4.28 2.75-5.56L6.33 5.02A8.95 8.95 0 0 0 3 12a9 9 0 1 0 18 0c0-2.74-1.23-5.18-3.17-6.83z"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>',
   grip: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
@@ -483,7 +263,7 @@ function triggerHaptic(node, enabled, type = 'selection') {
   try {
     fireEvent(node, 'haptic', type);
     if (navigator && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(type === 'failure' ? [25, 30, 25] : 10);
+      navigator.vibrate(type === 'failure' ? [25, 30, 25] : 8);
     }
   } catch (_) {
     // Ignore haptic errors
@@ -494,30 +274,78 @@ function pad2(n) {
   return String(Math.floor(Math.abs(n))).padStart(2, '0');
 }
 
-function parseTimeState(stateObj) {
+function parseDateTimeState(stateObj) {
   if (!stateObj || stateObj.state === 'unavailable' || stateObj.state === 'unknown') {
     return null;
   }
-  const attrH = stateObj.attributes?.hour;
-  const attrM = stateObj.attributes?.minute;
-  if (Number.isFinite(Number(attrH)) && Number.isFinite(Number(attrM))) {
+  const raw = String(stateObj.state || '').trim();
+  const hasDateAttr = stateObj.attributes?.has_date;
+  const hasTimeAttr = stateObj.attributes?.has_time;
+
+  if (Number.isFinite(Number(stateObj.attributes?.hour)) && Number.isFinite(Number(stateObj.attributes?.minute)) && !hasDateAttr) {
+    const now = new Date();
     return {
-      hour: clamp(Number(attrH), 0, 23),
-      minute: clamp(Number(attrM), 0, 59),
+      date: now,
+      hour: clamp(Number(stateObj.attributes.hour), 0, 23),
+      minute: clamp(Number(stateObj.attributes.minute), 0, 59),
+      hasDate: false,
+      hasTime: true,
     };
   }
-  const raw = String(stateObj.state || '').trim();
-  const timeMatch = raw.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+  if (isoMatch) {
+    const dt = new Date(
+      Number(isoMatch[1]),
+      Number(isoMatch[2]) - 1,
+      Number(isoMatch[3]),
+      Number(isoMatch[4]),
+      Number(isoMatch[5]),
+      0
+    );
+    return {
+      date: dt,
+      hour: dt.getHours(),
+      minute: dt.getMinutes(),
+      hasDate: true,
+      hasTime: true,
+    };
+  }
+
+  const dateOnlyMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnlyMatch) {
+    const dt = new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]), 12, 0, 0);
+    return {
+      date: dt,
+      hour: 12,
+      minute: 0,
+      hasDate: true,
+      hasTime: hasTimeAttr === true,
+    };
+  }
+
+  const timeMatch = raw.match(/(\d{1,2}):(\d{2})/);
   if (timeMatch) {
     const dt = new Date(raw);
     if (!Number.isNaN(dt.getTime()) && raw.includes('T')) {
-      return { hour: dt.getHours(), minute: dt.getMinutes() };
+      return {
+        date: dt,
+        hour: dt.getHours(),
+        minute: dt.getMinutes(),
+        hasDate: true,
+        hasTime: true,
+      };
     }
+    const now = new Date();
     return {
+      date: now,
       hour: clamp(Number(timeMatch[1]), 0, 23),
       minute: clamp(Number(timeMatch[2]), 0, 59),
+      hasDate: false,
+      hasTime: true,
     };
   }
+
   return null;
 }
 
@@ -525,9 +353,22 @@ function formatTimeHM(hour, minute) {
   return `${pad2(hour)}:${pad2(minute)}`;
 }
 
+function formatDateShort(dateObj, lang) {
+  if (!dateObj) return '';
+  try {
+    return new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : lang, {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(dateObj);
+  } catch (_) {
+    return `${pad2(dateObj.getDate())}/${pad2(dateObj.getMonth() + 1)}`;
+  }
+}
+
 function shiftMinutes(baseTime, deltaMinutes) {
   if (!baseTime) return null;
-  const total = ((baseTime.hour * 60 + baseTime.minute + deltaMinutes) % 1440 + 1440) % 1440;
+  const total = (((baseTime.hour * 60 + baseTime.minute + deltaMinutes) % 1440) + 1440) % 1440;
   return {
     hour: Math.floor(total / 60),
     minute: total % 60,
@@ -557,6 +398,19 @@ class ModernScheduleCard extends HTMLElement {
     this._hass = null;
     this._rendered = false;
     this._lastSignature = null;
+    this._pendingTimers = new Map();
+    this._pendingValues = new Map();
+    this._repeatTimer = null;
+    this._repeatInterval = null;
+    this._repeatCount = 0;
+  }
+
+  disconnectedCallback() {
+    this._stopHoldRepeat();
+    for (const timer of this._pendingTimers.values()) {
+      clearTimeout(timer);
+    }
+    this._pendingTimers.clear();
   }
 
   static getConfigElement() {
@@ -586,11 +440,16 @@ class ModernScheduleCard extends HTMLElement {
     return {
       name: '',
       language: 'auto',
+      primary_entity: '',
       entity: targetEntity,
       issur_melacha_entity: issurEntity,
       shabbat_start_entity: startEntity,
       shabbat_end_entity: endEntity,
       step_minutes: 5,
+      hour_step: 1,
+      commit_delay: 600,
+      show_relative: true,
+      quick_buttons: true,
       lock_on_issur_melacha: false,
       show_shabbat_times: true,
       compact: false,
@@ -615,11 +474,16 @@ class ModernScheduleCard extends HTMLElement {
     this._config = {
       name: config?.name || config?.title || '',
       language: config?.language || 'auto',
+      primary_entity: config?.primary_entity || '',
       entity: config?.entity || '',
       issur_melacha_entity: config?.issur_melacha_entity || '',
       shabbat_start_entity: config?.shabbat_start_entity || '',
       shabbat_end_entity: config?.shabbat_end_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
+      hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
+      commit_delay: clamp(Number(config?.commit_delay ?? 600), 0, 5000),
+      show_relative: config?.show_relative !== false,
+      quick_buttons: config?.quick_buttons !== false,
       lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       show_shabbat_times: config?.show_shabbat_times !== false,
       compact: Boolean(config?.compact),
@@ -641,7 +505,7 @@ class ModernScheduleCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (!this._config) return;
-    const sig = `${this._getLang()}|${this._isRtl()}|${this._config.compact}|${this._config.slots.length}`;
+    const sig = `${this._getLang()}|${this._isRtl()}|${this._config.compact}|${this._config.slots.length}|${this._config.primary_entity}|${this._config.quick_buttons}`;
     if (!this._rendered || sig !== this._lastSignature) {
       this._renderStructure();
     }
@@ -649,16 +513,18 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   getCardSize() {
-    if (this._config?.compact) return 2;
+    const primaryExtra = this._config?.primary_entity ? 2 : 0;
+    if (this._config?.compact) return 2 + primaryExtra;
     const slotsCount = Math.max(1, (this._config?.slots || []).length);
-    return 2 + slotsCount * 2;
+    return 2 + primaryExtra + slotsCount * 2;
   }
 
   getGridOptions() {
+    const primaryExtra = this._config?.primary_entity ? 2 : 0;
     if (this._config?.compact) {
-      return { columns: 6, min_columns: 4, rows: 2, min_rows: 2 };
+      return { columns: 6, min_columns: 4, rows: 2 + primaryExtra, min_rows: 2 };
     }
-    const rows = Math.min(10, Math.max(4, 2 + (this._config?.slots?.length || 1) * 2));
+    const rows = Math.min(12, Math.max(4, 2 + primaryExtra + (this._config?.slots?.length || 1) * 2));
     return { columns: 6, min_columns: 6, rows, min_rows: 3 };
   }
 
@@ -674,10 +540,6 @@ class ModernScheduleCard extends HTMLElement {
     if (this._config?.language && this._config.language !== 'auto') return false;
     const docDir = document.documentElement.dir || document.body.dir || '';
     return docDir === 'rtl';
-  }
-
-  _text(key) {
-    return t(this._getLang(), key);
   }
 
   _isIssurMelachaActive() {
@@ -698,55 +560,148 @@ class ModernScheduleCard extends HTMLElement {
     const endObj = this._config.shabbat_end_entity
       ? this._hass?.states?.[this._config.shabbat_end_entity]
       : null;
+    const parsedStart = parseDateTimeState(startObj);
+    const parsedEnd = parseDateTimeState(endObj);
     return {
-      inTime: parseTimeState(startObj),
-      outTime: parseTimeState(endObj),
+      inTime: parsedStart ? { hour: parsedStart.hour, minute: parsedStart.minute } : null,
+      outTime: parsedEnd ? { hour: parsedEnd.hour, minute: parsedEnd.minute } : null,
     };
+  }
+
+  _scheduleServiceCommit(key, commitFn) {
+    const delay = this._config.commit_delay ?? 600;
+    if (delay <= 0) {
+      commitFn();
+      return;
+    }
+    if (this._pendingTimers.has(key)) {
+      clearTimeout(this._pendingTimers.get(key));
+    }
+    this._updateSavingIndicator(true);
+    const timer = setTimeout(() => {
+      this._pendingTimers.delete(key);
+      this._pendingValues.delete(key);
+      this._updateSavingIndicator(this._pendingTimers.size > 0);
+      commitFn();
+    }, delay);
+    this._pendingTimers.set(key, timer);
+  }
+
+  _updateSavingIndicator(isSaving) {
+    const el = this.shadowRoot?.getElementById('saving-badge');
+    if (el) {
+      el.style.display = isSaving ? 'inline-flex' : 'none';
+    }
+  }
+
+  _getCurrentFixedTime(entityId) {
+    if (this._pendingValues.has(entityId)) {
+      return this._pendingValues.get(entityId);
+    }
+    const parsed = parseDateTimeState(this._hass?.states?.[entityId]);
+    if (parsed) {
+      return { hour: parsed.hour, minute: parsed.minute, date: parsed.date, hasDate: parsed.hasDate };
+    }
+    return { hour: 18, minute: 0, date: new Date(), hasDate: false };
+  }
+
+  _commitFixedTime(entityId, nextObj) {
+    if (!entityId || !this._hass) return;
+    const domain = entityId.split('.')[0];
+    const timeStr = `${pad2(nextObj.hour)}:${pad2(nextObj.minute)}:00`;
+    if (domain === 'input_datetime') {
+      const payload = { entity_id: entityId, time: timeStr };
+      if (nextObj.hasDate && nextObj.date) {
+        payload.date = `${nextObj.date.getFullYear()}-${pad2(nextObj.date.getMonth() + 1)}-${pad2(nextObj.date.getDate())}`;
+      }
+      this._hass.callService('input_datetime', 'set_datetime', payload);
+    } else if (domain === 'time') {
+      this._hass.callService('time', 'set_value', { entity_id: entityId, time: timeStr });
+    } else if (domain === 'datetime') {
+      const dt = nextObj.date ? new Date(nextObj.date) : new Date();
+      dt.setHours(nextObj.hour, nextObj.minute, 0, 0);
+      this._hass.callService('datetime', 'set_value', {
+        entity_id: entityId,
+        datetime: dt.toISOString(),
+      });
+    }
   }
 
   _adjustFixedTime(entityId, deltaMinutes) {
     if (!entityId || this._isLocked()) return;
-    const stateObj = this._hass?.states?.[entityId];
-    const current = parseTimeState(stateObj) || { hour: 18, minute: 0 };
-    const next = shiftMinutes(current, deltaMinutes);
-    const domain = entityId.split('.')[0];
-    const timeStr = `${pad2(next.hour)}:${pad2(next.minute)}:00`;
-
-    triggerHaptic(this, this._config.haptic, 'selection');
-
-    if (domain === 'input_datetime') {
-      this._hass.callService('input_datetime', 'set_datetime', {
-        entity_id: entityId,
-        time: timeStr,
-      });
-    } else if (domain === 'time') {
-      this._hass.callService('time', 'set_value', {
-        entity_id: entityId,
-        time: timeStr,
-      });
+    const current = this._getCurrentFixedTime(entityId);
+    const totalRaw = current.hour * 60 + current.minute + deltaMinutes;
+    const dayShift = Math.floor(totalRaw / 1440);
+    const wrappedMinutes = ((totalRaw % 1440) + 1440) % 1440;
+    const nextDate = current.date ? new Date(current.date) : new Date();
+    if (current.hasDate && dayShift !== 0) {
+      nextDate.setDate(nextDate.getDate() + dayShift);
     }
+    const next = {
+      hour: Math.floor(wrappedMinutes / 60),
+      minute: wrappedMinutes % 60,
+      date: nextDate,
+      hasDate: current.hasDate,
+    };
+    this._pendingValues.set(entityId, next);
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._updateState();
+    this._scheduleServiceCommit(entityId, () => {
+      const finalVal = this._pendingValues.get(entityId) || next;
+      this._commitFixedTime(entityId, finalVal);
+    });
   }
 
   _setExactFixedTime(entityId, rawValue) {
     if (!entityId || !rawValue || this._isLocked()) return;
     const parts = String(rawValue).split(':').map(Number);
     if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return;
-    const domain = entityId.split('.')[0];
-    const timeStr = `${pad2(parts[0])}:${pad2(parts[1])}:00`;
-
+    const current = this._getCurrentFixedTime(entityId);
+    const next = {
+      hour: clamp(parts[0], 0, 23),
+      minute: clamp(parts[1], 0, 59),
+      date: current.date,
+      hasDate: current.hasDate,
+    };
+    this._pendingValues.set(entityId, next);
     triggerHaptic(this, this._config.haptic, 'selection');
+    this._updateState();
+    this._scheduleServiceCommit(entityId, () => {
+      this._commitFixedTime(entityId, next);
+    });
+  }
 
-    if (domain === 'input_datetime') {
-      this._hass.callService('input_datetime', 'set_datetime', {
-        entity_id: entityId,
-        time: timeStr,
-      });
-    } else if (domain === 'time') {
-      this._hass.callService('time', 'set_value', {
-        entity_id: entityId,
-        time: timeStr,
-      });
+  _setQuickPreset(entityId, targetKind) {
+    if (!entityId || this._isLocked()) return;
+    const current = this._getCurrentFixedTime(entityId);
+    const now = new Date();
+    let nextDate = new Date(now);
+    let hour = current.hour;
+    let minute = current.minute;
+
+    if (targetKind === 'tomorrow') {
+      nextDate.setDate(now.getDate() + 1);
+    } else if (targetKind === 'shabbat_in') {
+      const sh = this._getShabbatTimes().inTime;
+      if (sh) {
+        hour = sh.hour;
+        minute = sh.minute;
+      }
+    } else if (targetKind === 'shabbat_out') {
+      const sh = this._getShabbatTimes().outTime;
+      if (sh) {
+        hour = sh.hour;
+        minute = sh.minute;
+      }
     }
+
+    const next = { hour, minute, date: nextDate, hasDate: current.hasDate };
+    this._pendingValues.set(entityId, next);
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._updateState();
+    this._scheduleServiceCommit(entityId, () => {
+      this._commitFixedTime(entityId, next);
+    });
   }
 
   _adjustOffsetMinutes(entityId, deltaMinutes) {
@@ -756,15 +711,20 @@ class ModernScheduleCard extends HTMLElement {
     const domain = entityId.split('.')[0];
     const min = Number.isFinite(Number(stateObj.attributes?.min)) ? Number(stateObj.attributes.min) : 0;
     const max = Number.isFinite(Number(stateObj.attributes?.max)) ? Number(stateObj.attributes.max) : 240;
-    const current = Number(stateObj.state);
-    const base = Number.isNaN(current) ? 0 : current;
+    const baseCurrent = this._pendingValues.has(entityId)
+      ? this._pendingValues.get(entityId)
+      : Number(stateObj.state);
+    const base = Number.isNaN(Number(baseCurrent)) ? 0 : Number(baseCurrent);
     const next = clamp(Math.round(base + deltaMinutes), min, max);
-
+    this._pendingValues.set(entityId, next);
     triggerHaptic(this, this._config.haptic, 'selection');
-
-    this._hass.callService(domain, 'set_value', {
-      entity_id: entityId,
-      value: next,
+    this._updateState();
+    this._scheduleServiceCommit(entityId, () => {
+      const valToSend = this._pendingValues.has(entityId) ? this._pendingValues.get(entityId) : next;
+      this._hass.callService(domain, 'set_value', {
+        entity_id: entityId,
+        value: valToSend,
+      });
     });
   }
 
@@ -789,10 +749,59 @@ class ModernScheduleCard extends HTMLElement {
     fireEvent(this, 'hass-more-info', { entityId });
   }
 
+  _formatRelativeToNow(targetDate, hour, minute, lang) {
+    if (!this._config.show_relative) return '';
+    const now = new Date();
+    const target = targetDate ? new Date(targetDate) : new Date(now);
+    target.setHours(hour, minute, 0, 0);
+    if (!targetDate && target.getTime() < now.getTime()) {
+      target.setDate(target.getDate() + 1);
+    }
+    const diffMins = Math.round((target.getTime() - now.getTime()) / 60000);
+    if (diffMins < 0) {
+      return t(lang, 'pastLabel');
+    }
+    const h = Math.floor(diffMins / 60);
+    const m = diffMins % 60;
+    const parts = [];
+    if (h > 0) parts.push(`${h}${t(lang, 'hourShort')}`);
+    if (m > 0 || h === 0) parts.push(`${m}${t(lang, 'minShort')}`);
+    return `${t(lang, 'inPrefix')} ${parts.join(' ')}`;
+  }
+
+  _startHoldRepeat(stepFn) {
+    this._stopHoldRepeat();
+    stepFn();
+    this._repeatCount = 0;
+    this._repeatTimer = setTimeout(() => {
+      this._repeatInterval = setInterval(() => {
+        this._repeatCount += 1;
+        stepFn();
+        if (this._repeatCount > 12 && this._repeatInterval) {
+          clearInterval(this._repeatInterval);
+          this._repeatInterval = setInterval(stepFn, 75);
+        }
+      }, 150);
+    }, 360);
+  }
+
+  _stopHoldRepeat() {
+    if (this._repeatTimer) {
+      clearTimeout(this._repeatTimer);
+      this._repeatTimer = null;
+    }
+    if (this._repeatInterval) {
+      clearInterval(this._repeatInterval);
+      this._repeatInterval = null;
+    }
+    this._repeatCount = 0;
+  }
+
   _renderEndpointHtml(slotIdx, side, mode, lang) {
     const isStart = side === 'start';
     const badgeLabel = t(lang, isStart ? 'onLabel' : 'offLabel');
     const badgeClass = isStart ? 'ep-badge-on' : 'ep-badge-off';
+    const hStep = this._config.hour_step || 1;
 
     if (mode === 'offset') {
       return `
@@ -816,8 +825,8 @@ class ModernScheduleCard extends HTMLElement {
         <div class="ep-top">
           <span class="ep-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span>
           <div class="hour-nudges">
-            <button type="button" class="mini-nudge" data-action="hour-dec" data-slot="${slotIdx}" data-side="${side}" title="-1h">−1h</button>
-            <button type="button" class="mini-nudge" data-action="hour-inc" data-slot="${slotIdx}" data-side="${side}" title="+1h">+1h</button>
+            <button type="button" class="mini-nudge" data-action="hour-dec" data-slot="${slotIdx}" data-side="${side}" title="-${hStep}h">−${hStep}h</button>
+            <button type="button" class="mini-nudge" data-action="hour-inc" data-slot="${slotIdx}" data-side="${side}" title="+${hStep}h">+${hStep}h</button>
           </div>
         </div>
         <div class="picker-controls">
@@ -828,6 +837,45 @@ class ModernScheduleCard extends HTMLElement {
           </label>
           <button type="button" class="step-btn" data-action="min-inc" data-slot="${slotIdx}" data-side="${side}" aria-label="+">+</button>
         </div>
+        <div class="ep-sub-label ep-rel" id="ep-rel-${slotIdx}-${side}"></div>
+      </div>
+    `;
+  }
+
+  _renderPrimaryEntityHtml(lang) {
+    if (!this._config.primary_entity) return '';
+    const hStep = this._config.hour_step || 1;
+    const shabbatTimes = this._getShabbatTimes();
+    return `
+      <div class="primary-stepper-box">
+        <div class="primary-head">
+          <span class="primary-label" id="primary-entity-label"></span>
+          <span class="primary-rel" id="primary-rel-text"></span>
+        </div>
+        <div class="primary-controls-row">
+          <button type="button" class="step-btn lg-step" data-action="primary-min-dec" aria-label="-">−</button>
+          <label class="time-pill-wrap lg-pill">
+            <span class="time-display lg-time" id="primary-time-display">--:--</span>
+            <input type="time" class="native-time-input" id="primary-native-time" />
+          </label>
+          <button type="button" class="step-btn lg-step" data-action="primary-min-inc" aria-label="+">+</button>
+        </div>
+        <div class="quick-row" ${this._config.quick_buttons ? '' : 'style="display:none;"'}>
+          <button type="button" class="quick-chip" data-action="primary-hour-dec">−${hStep}${escapeHtml(t(lang, 'hourShort'))}</button>
+          <button type="button" class="quick-chip" data-action="primary-hour-inc">+${hStep}${escapeHtml(t(lang, 'hourShort'))}</button>
+          <button type="button" class="quick-chip" data-quick="today">${escapeHtml(t(lang, 'todayBtn'))}</button>
+          <button type="button" class="quick-chip" data-quick="tomorrow">${escapeHtml(t(lang, 'tomorrowBtn'))}</button>
+          ${
+            shabbatTimes.inTime
+              ? `<button type="button" class="quick-chip shabbat-chip" data-quick="shabbat_in">${escapeHtml(t(lang, 'shabbatInBtn'))}</button>`
+              : ''
+          }
+          ${
+            shabbatTimes.outTime
+              ? `<button type="button" class="quick-chip shabbat-chip" data-quick="shabbat_out">${escapeHtml(t(lang, 'shabbatOutBtn'))}</button>`
+              : ''
+          }
+        </div>
       </div>
     `;
   }
@@ -836,10 +884,11 @@ class ModernScheduleCard extends HTMLElement {
     if (!this._config) return;
     const lang = this._getLang();
     const isRtl = this._isRtl();
-    this._lastSignature = `${lang}|${isRtl}|${this._config.compact}|${this._config.slots.length}`;
+    this._lastSignature = `${lang}|${isRtl}|${this._config.compact}|${this._config.slots.length}|${this._config.primary_entity}|${this._config.quick_buttons}`;
 
+    const primaryHtml = this._renderPrimaryEntityHtml(lang);
     const slotsHtml =
-      this._config.slots.length === 0
+      this._config.slots.length === 0 && !this._config.primary_entity
         ? `<div class="empty-state">${escapeHtml(t(lang, 'noSlots'))}</div>`
         : this._config.slots
             .map((slot, idx) => {
@@ -938,6 +987,16 @@ class ModernScheduleCard extends HTMLElement {
 
         .title-btn:hover { color: var(--msc-ui); }
 
+        .saving-badge {
+          display: none;
+          font-size: 0.7rem;
+          font-weight: 600;
+          color: var(--msc-ui);
+          background: var(--msc-ui-soft);
+          padding: 2px 7px;
+          border-radius: 999px;
+        }
+
         .header-right {
           display: flex;
           align-items: center;
@@ -1029,6 +1088,92 @@ class ModernScheduleCard extends HTMLElement {
 
         ha-card.is-locked .lock-banner { display: flex; }
         .lock-banner svg { width: 14px; height: 14px; fill: currentColor; }
+
+        .primary-stepper-box {
+          border: 1px solid var(--msc-divider);
+          border-radius: 12px;
+          padding: 11px;
+          background: var(--msc-surface);
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+        }
+
+        .primary-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          font-size: 0.84rem;
+        }
+
+        .primary-label {
+          font-weight: 600;
+          color: var(--msc-text);
+        }
+
+        .primary-rel {
+          font-size: 0.76rem;
+          font-weight: 600;
+          color: var(--msc-ui);
+        }
+
+        .primary-rel.is-past {
+          color: #dc2626;
+        }
+
+        .primary-controls-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          direction: ltr;
+        }
+
+        .step-btn.lg-step {
+          width: 44px;
+          height: 44px;
+          font-size: 1.35rem;
+          border-radius: 11px;
+        }
+
+        .time-pill-wrap.lg-pill {
+          height: 44px;
+          border-radius: 11px;
+          border: 1px solid var(--msc-divider);
+          background: var(--msc-bg);
+        }
+
+        .time-display.lg-time {
+          font-size: 1.32rem;
+        }
+
+        .quick-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        .quick-chip {
+          border: 1px solid var(--msc-divider);
+          background: var(--msc-bg);
+          color: var(--msc-text);
+          border-radius: 8px;
+          padding: 5px 10px;
+          font-size: 0.76rem;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+        }
+
+        .quick-chip:hover {
+          border-color: var(--msc-ui);
+          color: var(--msc-ui);
+        }
+
+        .quick-chip.shabbat-chip:hover {
+          border-color: var(--msc-shabbat);
+          color: var(--msc-shabbat);
+        }
 
         .slots-list {
           display: flex;
@@ -1210,6 +1355,9 @@ class ModernScheduleCard extends HTMLElement {
           cursor: pointer;
           padding: 0;
           flex-shrink: 0;
+          user-select: none;
+          -webkit-user-select: none;
+          touch-action: manipulation;
           transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
         }
 
@@ -1225,7 +1373,8 @@ class ModernScheduleCard extends HTMLElement {
 
         ha-card.is-locked .step-btn,
         ha-card.is-locked .mini-nudge,
-        ha-card.is-locked .native-time-input {
+        ha-card.is-locked .native-time-input,
+        ha-card.is-locked .quick-chip {
           pointer-events: none;
           opacity: 0.45;
         }
@@ -1308,6 +1457,7 @@ class ModernScheduleCard extends HTMLElement {
         <div class="card-header">
           <div class="title-group">
             <button type="button" class="title-btn" id="card-title"></button>
+            <span class="saving-badge" id="saving-badge">${escapeHtml(t(lang, 'saving'))}</span>
           </div>
           <div class="header-right">
             <span class="shabbat-pill" id="shabbat-pill" style="display:none;">
@@ -1330,6 +1480,8 @@ class ModernScheduleCard extends HTMLElement {
           <span>${escapeHtml(t(lang, 'lockedNotice'))}</span>
         </div>
 
+        ${primaryHtml}
+
         <div class="slots-list" id="slots-list">
           ${slotsHtml}
         </div>
@@ -1346,7 +1498,7 @@ class ModernScheduleCard extends HTMLElement {
     const titleBtn = root.getElementById('card-title');
     if (titleBtn) {
       titleBtn.addEventListener('click', () => {
-        const target = this._config.entity || this._config.issur_melacha_entity;
+        const target = this._config.primary_entity || this._config.entity || this._config.issur_melacha_entity;
         if (target) this._openMoreInfo(target);
       });
     }
@@ -1380,32 +1532,72 @@ class ModernScheduleCard extends HTMLElement {
       });
     });
 
+    const step = this._config.step_minutes || 5;
+    const hStep = (this._config.hour_step || 1) * 60;
+
     root.querySelectorAll('.step-btn, .mini-nudge').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const runAction = () => {
+        if (action === 'primary-min-dec') {
+          this._adjustFixedTime(this._config.primary_entity, -step);
+          return;
+        }
+        if (action === 'primary-min-inc') {
+          this._adjustFixedTime(this._config.primary_entity, step);
+          return;
+        }
         const idx = Number(btn.dataset.slot);
         const side = btn.dataset.side;
-        const action = btn.dataset.action;
         const slot = this._config.slots[idx];
         if (!slot) return;
 
-        const step = this._config.step_minutes || 5;
         if (action === 'min-dec' || action === 'min-inc' || action === 'hour-dec' || action === 'hour-inc') {
           const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
           let delta = 0;
           if (action === 'min-dec') delta = -step;
           if (action === 'min-inc') delta = step;
-          if (action === 'hour-dec') delta = -60;
-          if (action === 'hour-inc') delta = 60;
+          if (action === 'hour-dec') delta = -hStep;
+          if (action === 'hour-inc') delta = hStep;
           this._adjustFixedTime(entityId, delta);
         } else if (action === 'offset-dec' || action === 'offset-inc') {
           const entityId = side === 'start' ? slot.start_offset_entity : slot.end_offset_entity;
           const delta = action === 'offset-dec' ? -step : step;
           this._adjustOffsetMinutes(entityId, delta);
         }
+      };
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        this._startHoldRepeat(runAction);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((evtName) => {
+        btn.addEventListener(evtName, () => this._stopHoldRepeat());
       });
     });
 
+    root.querySelectorAll('.quick-chip[data-action]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const act = chip.dataset.action;
+        if (act === 'primary-hour-dec') this._adjustFixedTime(this._config.primary_entity, -hStep);
+        if (act === 'primary-hour-inc') this._adjustFixedTime(this._config.primary_entity, hStep);
+      });
+    });
+
+    root.querySelectorAll('.quick-chip[data-quick]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        this._setQuickPreset(this._config.primary_entity, chip.dataset.quick);
+      });
+    });
+
+    const primaryInput = root.getElementById('primary-native-time');
+    if (primaryInput) {
+      primaryInput.addEventListener('change', (e) => {
+        this._setExactFixedTime(this._config.primary_entity, e.target.value);
+      });
+    }
+
     root.querySelectorAll('.native-time-input').forEach((input) => {
+      if (input.id === 'primary-native-time') return;
       input.addEventListener('change', (e) => {
         const idx = Number(input.dataset.slot);
         const side = input.dataset.side;
@@ -1422,7 +1614,9 @@ class ModernScheduleCard extends HTMLElement {
     const refKey = side === 'start' ? slot.start_offset_ref : slot.end_offset_ref;
     const refMeta = OFFSET_REF_OPTIONS.find((r) => r.key === refKey) || OFFSET_REF_OPTIONS[0];
     const stateObj = entityId ? this._hass?.states?.[entityId] : null;
-    const rawVal = Number(stateObj?.state);
+    const rawVal = this._pendingValues.has(entityId)
+      ? Number(this._pendingValues.get(entityId))
+      : Number(stateObj?.state);
     const minutes = Number.isFinite(rawVal) ? Math.round(rawVal) : 0;
 
     const baseTime = refMeta.base === 'in' ? shabbatTimes.inTime : shabbatTimes.outTime;
@@ -1443,10 +1637,12 @@ class ModernScheduleCard extends HTMLElement {
     const lang = this._getLang();
 
     const targetObj = this._config.entity ? this._hass.states[this._config.entity] : null;
+    const primaryObj = this._config.primary_entity ? this._hass.states[this._config.primary_entity] : null;
     const titleEl = root.getElementById('card-title');
     if (titleEl) {
       titleEl.textContent =
         this._config.name ||
+        primaryObj?.attributes?.friendly_name ||
         targetObj?.attributes?.friendly_name ||
         t(lang, 'edOptionalName');
     }
@@ -1499,6 +1695,30 @@ class ModernScheduleCard extends HTMLElement {
       }
     }
 
+    if (this._config.primary_entity) {
+      const cur = this._getCurrentFixedTime(this._config.primary_entity);
+      const hm = formatTimeHM(cur.hour, cur.minute);
+      const pLabel = root.getElementById('primary-entity-label');
+      if (pLabel) {
+        const baseName = primaryObj?.attributes?.friendly_name || this._config.primary_entity;
+        pLabel.textContent = cur.hasDate && cur.date
+          ? `${baseName} · ${formatDateShort(cur.date, lang)}`
+          : baseName;
+      }
+      const pTime = root.getElementById('primary-time-display');
+      if (pTime) pTime.textContent = hm;
+      const pInput = root.getElementById('primary-native-time');
+      if (pInput && document.activeElement !== pInput) {
+        pInput.value = hm;
+      }
+      const pRel = root.getElementById('primary-rel-text');
+      if (pRel) {
+        const relTxt = this._formatRelativeToNow(cur.hasDate ? cur.date : null, cur.hour, cur.minute, lang);
+        pRel.textContent = relTxt;
+        pRel.classList.toggle('is-past', relTxt === t(lang, 'pastLabel'));
+      }
+    }
+
     this._config.slots.forEach((slot, idx) => {
       const slotCard = root.querySelector(`.slot-card[data-slot="${idx}"]`);
       const enableObj = slot.enable_entity ? this._hass.states[slot.enable_entity] : null;
@@ -1522,7 +1742,12 @@ class ModernScheduleCard extends HTMLElement {
             : `${info.valueText} ${info.refText}`;
         }
         const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-        const parsed = entityId ? parseTimeState(this._hass.states[entityId]) : null;
+        if (!entityId) return '--:--';
+        if (this._pendingValues.has(entityId)) {
+          const pv = this._pendingValues.get(entityId);
+          return formatTimeHM(pv.hour, pv.minute);
+        }
+        const parsed = parseDateTimeState(this._hass.states[entityId]);
         return parsed ? formatTimeHM(parsed.hour, parsed.minute) : '--:--';
       };
 
@@ -1552,12 +1777,22 @@ class ModernScheduleCard extends HTMLElement {
           if (compEl) compEl.textContent = info.computedText;
         } else {
           const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-          const parsed = entityId ? parseTimeState(this._hass.states[entityId]) : null;
+          let parsed = entityId ? parseDateTimeState(this._hass.states[entityId]) : null;
+          if (entityId && this._pendingValues.has(entityId)) {
+            const pv = this._pendingValues.get(entityId);
+            parsed = { date: pv.date, hour: pv.hour, minute: pv.minute, hasDate: pv.hasDate };
+          }
           const hm = parsed ? formatTimeHM(parsed.hour, parsed.minute) : '--:--';
           valEl.textContent = hm;
           const inputEl = root.querySelector(`.native-time-input[data-slot="${idx}"][data-side="${side}"]`);
           if (inputEl && parsed && document.activeElement !== inputEl) {
             inputEl.value = hm;
+          }
+          const relEl = root.getElementById(`ep-rel-${idx}-${side}`);
+          if (relEl) {
+            relEl.textContent = parsed
+              ? this._formatRelativeToNow(parsed.hasDate ? parsed.date : null, parsed.hour, parsed.minute, lang)
+              : '';
           }
         }
       });
@@ -1578,11 +1813,16 @@ class ModernScheduleCardEditor extends HTMLElement {
     this._config = {
       name: config?.name || '',
       language: config?.language || 'auto',
+      primary_entity: config?.primary_entity || '',
       entity: config?.entity || '',
       issur_melacha_entity: config?.issur_melacha_entity || '',
       shabbat_start_entity: config?.shabbat_start_entity || '',
       shabbat_end_entity: config?.shabbat_end_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
+      hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
+      commit_delay: clamp(Number(config?.commit_delay ?? 600), 0, 5000),
+      show_relative: config?.show_relative !== false,
+      quick_buttons: config?.quick_buttons !== false,
       lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       show_shabbat_times: config?.show_shabbat_times !== false,
       compact: Boolean(config?.compact),
@@ -1700,7 +1940,7 @@ class ModernScheduleCardEditor extends HTMLElement {
                   : `
                     <div class="field">
                       <label>${escapeHtml(t(lang, 'edTimeEntity'))}</label>
-                      ${this._renderEntitySelect('', ['input_datetime', 'time'], timeEntity, t(lang, 'edNone'), `class="slot-field" data-idx="${idx}" data-key="${side}_entity"`)}
+                      ${this._renderEntitySelect('', ['input_datetime', 'time', 'datetime'], timeEntity, t(lang, 'edNone'), `class="slot-field" data-idx="${idx}" data-key="${side}_entity"`)}
                     </div>
                   `
               }
@@ -1785,11 +2025,13 @@ class ModernScheduleCardEditor extends HTMLElement {
           font-family: inherit;
         }
 
-        .row-2 {
+        .row-2, .row-3 {
           display: grid;
-          grid-template-columns: 1fr 1fr;
           gap: 10px;
         }
+
+        .row-2 { grid-template-columns: 1fr 1fr; }
+        .row-3 { grid-template-columns: repeat(3, 1fr); }
 
         .check-row {
           display: flex;
@@ -1851,7 +2093,7 @@ class ModernScheduleCardEditor extends HTMLElement {
         }
 
         @media (max-width: 520px) {
-          .row-2, .two-sub-cols { grid-template-columns: 1fr; }
+          .row-2, .row-3, .two-sub-cols { grid-template-columns: 1fr; }
         }
 
         .sub-box {
@@ -1900,6 +2142,11 @@ class ModernScheduleCardEditor extends HTMLElement {
           </div>
 
           <div class="field">
+            <label>${escapeHtml(t(lang, 'edPrimaryEntity'))}</label>
+            ${this._renderEntitySelect('ed-primary', ['input_datetime', 'time', 'datetime'], this._config.primary_entity, t(lang, 'edNone'))}
+          </div>
+
+          <div class="field">
             <label>${escapeHtml(t(lang, 'edTargetEntity'))}</label>
             ${this._renderEntitySelect('ed-entity', ['switch', 'water_heater', 'light', 'input_boolean', 'climate', 'fan'], this._config.entity, t(lang, 'edNone'))}
           </div>
@@ -1920,11 +2167,29 @@ class ModernScheduleCardEditor extends HTMLElement {
             </div>
           </div>
 
-          <div class="field">
-            <label>${escapeHtml(t(lang, 'edStepMinutes'))}</label>
-            <input type="number" id="ed-step" min="1" max="30" value="${this._config.step_minutes}" />
+          <div class="row-3">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edStepMinutes'))}</label>
+              <input type="number" id="ed-step" min="1" max="30" value="${this._config.step_minutes}" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edHourStep'))}</label>
+              <input type="number" id="ed-hstep" min="1" max="12" value="${this._config.hour_step}" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edCommitDelay'))}</label>
+              <input type="number" id="ed-delay" min="0" max="5000" step="100" value="${this._config.commit_delay}" />
+            </div>
           </div>
 
+          <label class="check-row">
+            <input type="checkbox" id="ed-rel" ${this._config.show_relative ? 'checked' : ''} />
+            <span>${escapeHtml(t(lang, 'edShowRelative'))}</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ed-quick" ${this._config.quick_buttons ? 'checked' : ''} />
+            <span>${escapeHtml(t(lang, 'edQuickButtons'))}</span>
+          </label>
           <label class="check-row">
             <input type="checkbox" id="ed-lock" ${this._config.lock_on_issur_melacha ? 'checked' : ''} />
             <span>${escapeHtml(t(lang, 'edLockIssur'))}</span>
@@ -1971,11 +2236,16 @@ class ModernScheduleCardEditor extends HTMLElement {
 
     bindVal('ed-name', 'name');
     bindVal('ed-language', 'language', (v) => v, true);
+    bindVal('ed-primary', 'primary_entity', (v) => v, true);
     bindVal('ed-entity', 'entity');
     bindVal('ed-issur', 'issur_melacha_entity');
     bindVal('ed-start', 'shabbat_start_entity');
     bindVal('ed-end', 'shabbat_end_entity');
     bindVal('ed-step', 'step_minutes', (v) => clamp(Number(v) || 5, 1, 30));
+    bindVal('ed-hstep', 'hour_step', (v) => clamp(Number(v) || 1, 1, 12), true);
+    bindVal('ed-delay', 'commit_delay', (v) => clamp(Number(v) ?? 600, 0, 5000));
+    bindVal('ed-rel', 'show_relative', Boolean);
+    bindVal('ed-quick', 'quick_buttons', Boolean, true);
     bindVal('ed-lock', 'lock_on_issur_melacha', Boolean);
     bindVal('ed-show-times', 'show_shabbat_times', Boolean);
     bindVal('ed-compact', 'compact', Boolean);
@@ -2053,7 +2323,7 @@ if (!window.customCards.some((c) => c.type === 'modern-schedule-card')) {
     type: 'modern-schedule-card',
     name: 'Modern Schedule & Shabbat Timer Card',
     description:
-      'Modern Lovelace Shabbat timer & schedule card with mobile-friendly time pickers, relative candle-lighting/havdalah offsets, and Jewish Calendar Issur Melacha support.',
+      'Modern Lovelace Shabbat timer & schedule card with touch-friendly hold-to-step pickers, debounced saves, relative time, candle-lighting/havdalah offsets, and Jewish Calendar Issur Melacha support.',
     preview: true,
     documentationURL: 'https://github.com/sharonoren1/modern-schedule-card',
   });

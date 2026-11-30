@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.0.0';
+const CARD_VERSION = '1.0.1';
 
 const RTL_LANGS = new Set(['he']);
 

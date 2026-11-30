@@ -5,194 +5,219 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.1.0';
+const CARD_VERSION = '1.2.0';
 
 const RTL_LANGS = new Set(['he']);
 
+const WEEKDAYS = [
+  { idx: 0, en: 'Sun', he: 'א׳', ru: 'Вс', fr: 'Dim', de: 'So', es: 'Dom', it: 'Dom', nl: 'Zo' },
+  { idx: 1, en: 'Mon', he: 'ב׳', ru: 'Пн', fr: 'Lun', de: 'Mo', es: 'Lun', it: 'Lun', nl: 'Ma' },
+  { idx: 2, en: 'Tue', he: 'ג׳', ru: 'Вт', fr: 'Mar', de: 'Di', es: 'Mar', it: 'Mar', nl: 'Di' },
+  { idx: 3, en: 'Wed', he: 'ד׳', ru: 'Ср', fr: 'Mer', de: 'Mi', es: 'Mié', it: 'Mer', nl: 'Wo' },
+  { idx: 4, en: 'Thu', he: 'ה׳', ru: 'Чт', fr: 'Jeu', de: 'Do', es: 'Jue', it: 'Gio', nl: 'Do' },
+  { idx: 5, en: 'Fri', he: 'ו׳', ru: 'Пт', fr: 'Ven', de: 'Fr', es: 'Vie', it: 'Ven', nl: 'Vr' },
+  { idx: 6, en: 'Sat', he: 'ש׳', ru: 'Сб', fr: 'Sam', de: 'Sa', es: 'Sáb', it: 'Sab', nl: 'Za' },
+];
+
 const TRANSLATIONS = {
   en: {
+    tabShabbat: 'Shabbat & Chag',
+    tabManual: 'Manual Schedule',
     issurActive: 'Issur Melacha',
-    chol: 'Weekday',
+    chol: 'Weekday / Chol',
     shabbatIn: 'In',
     shabbatOut: 'Out',
-    onLabel: 'ON',
-    offLabel: 'OFF',
     minShort: 'm',
     hourShort: 'h',
     inPrefix: 'in',
     pastLabel: 'passed',
-    todayBtn: 'Today',
-    tomorrowBtn: 'Tomorrow',
-    shabbatInBtn: 'Shabbat In',
-    shabbatOutBtn: 'Shabbat Out',
-    beforeIn: 'before candle lighting',
-    afterOut: 'after havdalah',
-    beforeOut: 'before havdalah',
-    afterIn: 'after candle lighting',
+    beforeInLabel: 'Before In',
+    afterOutLabel: 'After Out',
+    onDevices: 'ON entities',
+    offDevices: 'OFF entities',
+    onTime: 'ON day & time',
+    offTime: 'OFF day & time',
+    recurring: 'Recurring',
+    oneTime: 'One-time',
+    enabled: 'Enabled',
+    disabled: 'Disabled',
     lockedNotice: 'Locked during Issur Melacha',
-    noSlots: 'Select an entity or add time windows in the visual editor',
-    turnOn: 'Turn On',
-    turnOff: 'Turn Off',
-    saving: 'Saving...',
-    edGeneral: 'General & Shabbat Integration',
+    emptyShabbat: 'Add Shabbat/Chag rules in the Visual Editor or YAML',
+    emptyManual: 'Add manual schedule rules in the Visual Editor or YAML',
+    noEntitiesSelected: 'No entities selected',
+    edGeneral: 'General & Shabbat / Chag Integration',
     edName: 'Card Title',
-    edOptionalName: 'Schedule & Shabbat Timer',
+    edOptionalName: 'Shabbat & Schedule Card',
     edLanguage: 'Language',
     edAuto: 'Auto (Home Assistant)',
-    edPrimaryEntity: 'Primary DateTime / Time Entity (optional)',
-    edTargetEntity: 'Target Controlled Entity (optional)',
     edIssurEntity: 'Issur Melacha Sensor (Jewish Calendar)',
-    edStartEntity: 'Candle Lighting / Shabbat Start Sensor',
-    edEndEntity: 'Havdalah / Shabbat End Sensor',
+    edShabbatInEntity: 'Shabbat Candle Lighting Sensor',
+    edShabbatOutEntity: 'Shabbat Havdalah Sensor',
+    edChagInEntity: 'Chag / Yom Tov Start Sensor (optional)',
+    edChagOutEntity: 'Chag / Yom Tov End Sensor (optional)',
     edNone: '-- None --',
+    edBeforeInMins: 'Default Minutes BEFORE In',
+    edAfterOutMins: 'Default Minutes AFTER Out',
+    edBeforeInEntity: 'Before-In Offset Entity (optional number.*)',
+    edAfterOutEntity: 'After-Out Offset Entity (optional number.*)',
     edStepMinutes: 'Minute Step (+/-)',
     edHourStep: 'Hour Step (+/-)',
     edCommitDelay: 'Save Delay (ms, 0 = instant)',
-    edShowRelative: 'Show relative time remaining',
-    edQuickButtons: 'Show quick jump buttons (Today / Tomorrow / Shabbat)',
-    edLockIssur: 'Lock controls during Issur Melacha',
-    edShowShabbatTimes: 'Show Shabbat In/Out times',
-    edCompact: 'Compact Mode',
+    edDefaultTab: 'Default Tab',
+    edShowRelative: 'Show relative time',
+    edShowShabbatTimes: 'Show In/Out times bar',
+    edLockIssur: 'Lock manual/guarded changes during Issur Melacha',
     edHaptic: 'Haptic Feedback',
-    edSlots: 'Schedule Time Slots',
-    edAddSlot: '+ Add Time Window',
-    edSlotName: 'Window Name (e.g. Friday Night)',
-    edSlotEnableEntity: 'Enable Toggle (input_boolean / automation)',
-    edStartSection: 'Turn ON Time',
-    edEndSection: 'Turn OFF Time',
-    edModeFixed: 'Fixed Clock Time (input_datetime / time)',
-    edModeOffset: 'Relative to Shabbat (number minutes)',
-    edTimeEntity: 'Time Entity (input_datetime.* / time.*)',
-    edOffsetEntity: 'Minutes Entity (number.* / input_number.*)',
-    edOffsetRef: 'Reference Point',
-    edRefBeforeIn: 'Minutes BEFORE Shabbat In',
-    edRefAfterIn: 'Minutes AFTER Shabbat In',
-    edRefBeforeOut: 'Minutes BEFORE Shabbat Out',
-    edRefAfterOut: 'Minutes AFTER Shabbat Out',
+    edShabbatRules: 'Shabbat / Chag Rules (Issur Melacha)',
+    edAddShabbatRule: '+ Add Shabbat / Chag Rule',
+    edManualRules: 'Manual Schedule Rules (Day, Time & Recurring)',
+    edAddManualRule: '+ Add Manual Rule',
+    edRuleName: 'Rule Name',
+    edRuleEnableEntity: 'Rule Toggle Entity (input_boolean / switch / automation)',
+    edWhenPhase: 'Trigger Phase',
+    edPhaseBeforeIn: 'Before In (Candle Lighting / Chag Start)',
+    edPhaseAfterOut: 'After Out (Havdalah / Chag End)',
+    edOnEntities: 'Entities to Turn ON (multiple)',
+    edOffEntities: 'Entities to Turn OFF (can differ)',
+    edOnDay: 'ON Day',
+    edOnTime: 'ON Time',
+    edOffDay: 'OFF Day',
+    edOffTime: 'OFF Time',
+    edRepeatDays: 'Repeat Days (empty = one-time)',
     edRemove: 'Remove',
     edDragReorder: 'Drag to reorder',
   },
   he: {
+    tabShabbat: 'שבת וחג',
+    tabManual: 'תזמון ידני',
     issurActive: 'איסור מלאכה',
     chol: 'חול',
     shabbatIn: 'כניסה',
     shabbatOut: 'יציאה',
-    onLabel: 'הדלקה',
-    offLabel: 'כיבוי',
     minShort: 'דק׳',
     hourShort: 'שע׳',
     inPrefix: 'בעוד',
     pastLabel: 'עבר',
-    todayBtn: 'היום',
-    tomorrowBtn: 'מחר',
-    shabbatInBtn: 'כניסת שבת',
-    shabbatOutBtn: 'מוצאי שבת',
-    beforeIn: 'לפני כניסת שבת',
-    afterOut: 'אחרי צאת שבת',
-    beforeOut: 'לפני צאת שבת',
-    afterIn: 'אחרי כניסת שבת',
+    beforeInLabel: 'לפני כניסה',
+    afterOutLabel: 'אחרי יציאה',
+    onDevices: 'התקנים להדלקה',
+    offDevices: 'התקנים לכיבוי',
+    onTime: 'יום ושעת הדלקה',
+    offTime: 'יום ושעת כיבוי',
+    recurring: 'מחזורי',
+    oneTime: 'חד־פעמי',
+    enabled: 'פעיל',
+    disabled: 'כבוי',
     lockedNotice: 'נעול בזמן איסור מלאכה',
-    noSlots: 'בחר ישות זמן או הוסף חלונות זמן בעורך הוויזואלי',
-    turnOn: 'הדלק',
-    turnOff: 'כבה',
-    saving: 'שומר...',
-    edGeneral: 'הגדרות כלליות ואינטגרציית שבת',
+    emptyShabbat: 'הוסף כללי שבת/חג בעורך הוויזואלי או ב-YAML',
+    emptyManual: 'הוסף כללי תזמון ידני בעורך הוויזואלי או ב-YAML',
+    noEntitiesSelected: 'לא נבחרו התקנים',
+    edGeneral: 'הגדרות כלליות ואינטגרציית שבת / חג',
     edName: 'כותרת הכרטיס',
-    edOptionalName: 'שעון שבת ומתזמן',
+    edOptionalName: 'שעון שבת ותזמון',
     edLanguage: 'שפה',
     edAuto: 'אוטומטי (Home Assistant)',
-    edPrimaryEntity: 'ישות תאריך/שעה ראשית (אופציונלי)',
-    edTargetEntity: 'ישות נשלטת (אופציונלי)',
     edIssurEntity: 'חיישן איסור מלאכה (Jewish Calendar)',
-    edStartEntity: 'חיישן כניסת שבת (Candle Lighting)',
-    edEndEntity: 'חיישן צאת שבת (Havdalah)',
+    edShabbatInEntity: 'חיישן כניסת שבת (Candle Lighting)',
+    edShabbatOutEntity: 'חיישן צאת שבת (Havdalah)',
+    edChagInEntity: 'חיישן כניסת חג / יו״ט (אופציונלי)',
+    edChagOutEntity: 'חיישן יציאת חג / יו״ט (אופציונלי)',
     edNone: '-- ללא --',
+    edBeforeInMins: 'ברירת מחדל: דקות לפני כניסה',
+    edAfterOutMins: 'ברירת מחדל: דקות אחרי יציאה',
+    edBeforeInEntity: 'ישות דקות לפני כניסה (אופציונלי number.*)',
+    edAfterOutEntity: 'ישות דקות אחרי יציאה (אופציונלי number.*)',
     edStepMinutes: 'קפיצת דקות (+/-)',
     edHourStep: 'קפיצת שעות (+/-)',
     edCommitDelay: 'השהיית שמירה (מילישניות, 0 = מיידי)',
-    edShowRelative: 'הצג זמן יחסי נותר',
-    edQuickButtons: 'הצג כפתורי קיצור מהיר (היום / מחר / שבת)',
-    edLockIssur: 'נעל שינויים ידניים בזמן איסור מלאכה',
-    edShowShabbatTimes: 'הצג שעות כניסת ויציאת שבת',
-    edCompact: 'מצב קומפקטי',
+    edDefaultTab: 'לשונית ברירת מחדל',
+    edShowRelative: 'הצג זמן יחסי',
+    edShowShabbatTimes: 'הצג שורת כניסה ויציאה',
+    edLockIssur: 'נעל שינויים בזמן איסור מלאכה',
     edHaptic: 'רטט במגע (Haptic)',
-    edSlots: 'חלונות זמן (הדלקה וכיבוי)',
-    edAddSlot: '+ הוסף חלון זמן',
-    edSlotName: 'שם החלון (לדוגמה: ערב שבת)',
-    edSlotEnableEntity: 'מתג הפעלת חלון (input_boolean / automation)',
-    edStartSection: 'זמן הדלקה (ON)',
-    edEndSection: 'זמן כיבוי (OFF)',
-    edModeFixed: 'שעה קבועה (input_datetime / time)',
-    edModeOffset: 'זמן יחסי לשבת (number בדקות)',
-    edTimeEntity: 'ישות שעה (input_datetime.* / time.*)',
-    edOffsetEntity: 'ישות דקות (number.* / input_number.*)',
-    edOffsetRef: 'נקודת ייחוס לשבת',
-    edRefBeforeIn: 'דקות לפני כניסת שבת',
-    edRefAfterIn: 'דקות אחרי כניסת שבת',
-    edRefBeforeOut: 'דקות לפני צאת שבת',
-    edRefAfterOut: 'דקות אחרי צאת שבת',
+    edShabbatRules: 'כללי שבת / חג (תלות באיסור מלאכה)',
+    edAddShabbatRule: '+ הוסף כלל שבת / חג',
+    edManualRules: 'כללי תזמון ידני (יום, שעה ומחזוריות)',
+    edAddManualRule: '+ הוסף כלל ידני',
+    edRuleName: 'שם הכלל',
+    edRuleEnableEntity: 'מתג הפעלה של הכלל (input_boolean / switch / automation)',
+    edWhenPhase: 'מועד הפעולה',
+    edPhaseBeforeIn: 'לפני כניסה (כניסת שבת / חג)',
+    edPhaseAfterOut: 'אחרי יציאה (צאת שבת / מוצאי חג)',
+    edOnEntities: 'התקנים להדלקה (אחד או יותר)',
+    edOffEntities: 'התקנים לכיבוי (יכולים להיות שונים)',
+    edOnDay: 'יום הדלקה',
+    edOnTime: 'שעת הדלקה',
+    edOffDay: 'יום כיבוי',
+    edOffTime: 'שעת כיבוי',
+    edRepeatDays: 'ימי חזרה מחזוריים (ריק = חד־פעמי)',
     edRemove: 'הסר',
     edDragReorder: 'גרור לשינוי סדר',
   },
   ru: {
-    issurActive: 'Шаббат активен',
-    chol: 'Будни',
+    tabShabbat: 'Шаббат и Хаг',
+    tabManual: 'Ручное расписание',
+    issurActive: 'Исур Мелаха',
+    chol: 'Будни / Холь',
     shabbatIn: 'Вход',
     shabbatOut: 'Выход',
-    onLabel: 'ВКЛ',
-    offLabel: 'ВЫКЛ',
     minShort: 'м',
     hourShort: 'ч',
     inPrefix: 'через',
     pastLabel: 'прошло',
-    todayBtn: 'Сегодня',
-    tomorrowBtn: 'Завтра',
-    shabbatInBtn: 'Вход Шаббата',
-    shabbatOutBtn: 'Исход Шаббата',
-    beforeIn: 'до зажигания',
-    afterOut: 'после авдалы',
-    beforeOut: 'до авдалы',
-    afterIn: 'после зажигания',
-    lockedNotice: 'Заблокировано в Шаббат',
-    noSlots: 'Выберите объект или добавьте интервалы в редакторе',
-    turnOn: 'Включить',
-    turnOff: 'Выключить',
-    saving: 'Сохранение...',
-    edGeneral: 'Общие настройки и Шаббат',
+    beforeInLabel: 'До входа',
+    afterOutLabel: 'После выхода',
+    onDevices: 'Устройства ВКЛ',
+    offDevices: 'Устройства ВЫКЛ',
+    onTime: 'День и время ВКЛ',
+    offTime: 'День и время ВЫКЛ',
+    recurring: 'Повтор',
+    oneTime: 'Разово',
+    enabled: 'Вкл',
+    disabled: 'Выкл',
+    lockedNotice: 'Заблокировано во время Исур Мелаха',
+    emptyShabbat: 'Добавьте правила Шаббата/Хага в редакторе или YAML',
+    emptyManual: 'Добавьте правила ручного расписания в редакторе или YAML',
+    noEntitiesSelected: 'Устройства не выбраны',
+    edGeneral: 'Общие настройки и Шаббат / Хаг',
     edName: 'Заголовок карточки',
-    edOptionalName: 'Таймер и расписание',
+    edOptionalName: 'Таймер Шаббата и расписание',
     edLanguage: 'Язык',
     edAuto: 'Авто (Home Assistant)',
-    edPrimaryEntity: 'Основной объект даты/времени (опц.)',
-    edTargetEntity: 'Целевой объект (опц.)',
     edIssurEntity: 'Датчик Исур Мелаха (Jewish Calendar)',
-    edStartEntity: 'Датчик зажигания свечей',
-    edEndEntity: 'Датчик Авдалы',
+    edShabbatInEntity: 'Датчик зажигания свечей (Шаббат)',
+    edShabbatOutEntity: 'Датчик Авдалы (Шаббат)',
+    edChagInEntity: 'Датчик начала Хага (опц.)',
+    edChagOutEntity: 'Датчик конца Хага (опц.)',
     edNone: '-- Нет --',
+    edBeforeInMins: 'Минут ДО входа (по умолч.)',
+    edAfterOutMins: 'Минут ПОСЛЕ выхода (по умолч.)',
+    edBeforeInEntity: 'Объект минут ДО входа (опц. number.*)',
+    edAfterOutEntity: 'Объект минут ПОСЛЕ выхода (опц. number.*)',
     edStepMinutes: 'Шаг минут (+/-)',
     edHourStep: 'Шаг часов (+/-)',
     edCommitDelay: 'Задержка сохранения (мс, 0 = сразу)',
+    edDefaultTab: 'Вкладка по умолчанию',
     edShowRelative: 'Показывать оставшееся время',
-    edQuickButtons: 'Кнопки быстрого перехода (Сегодня / Завтра / Шаббат)',
-    edLockIssur: 'Блокировать управление в Шаббат',
-    edShowShabbatTimes: 'Показать время входа и выхода',
-    edCompact: 'Компактный режим',
+    edShowShabbatTimes: 'Показывать время входа/выхода',
+    edLockIssur: 'Блокировать при Исур Мелаха',
     edHaptic: 'Виброотклик',
-    edSlots: 'Интервалы расписания',
-    edAddSlot: '+ Добавить интервал',
-    edSlotName: 'Название (напр. Вечер пятницы)',
-    edSlotEnableEntity: 'Переключатель интервала',
-    edStartSection: 'Время включения (ON)',
-    edEndSection: 'Время выключения (OFF)',
-    edModeFixed: 'Фиксированное время (input_datetime / time)',
-    edModeOffset: 'Относительно Шаббата (минуты)',
-    edTimeEntity: 'Объект времени',
-    edOffsetEntity: 'Объект минут (number.*)',
-    edOffsetRef: 'Точка отсчёта',
-    edRefBeforeIn: 'Минут ДО входа Шаббата',
-    edRefAfterIn: 'Минут ПОСЛЕ входа Шаббата',
-    edRefBeforeOut: 'Минут ДО выхода Шаббата',
-    edRefAfterOut: 'Минут ПОСЛЕ выхода Шаббата',
+    edShabbatRules: 'Правила Шаббата / Хага',
+    edAddShabbatRule: '+ Добавить правило Шаббат/Хаг',
+    edManualRules: 'Правила ручного расписания',
+    edAddManualRule: '+ Добавить ручное правило',
+    edRuleName: 'Название правила',
+    edRuleEnableEntity: 'Переключатель правила (input_boolean / switch / automation)',
+    edWhenPhase: 'Фаза срабатывания',
+    edPhaseBeforeIn: 'До входа (Шаббат / Хаг)',
+    edPhaseAfterOut: 'После выхода (Шаббат / Хаг)',
+    edOnEntities: 'Устройства включения (несколько)',
+    edOffEntities: 'Устройства выключения (могут отличаться)',
+    edOnDay: 'День ВКЛ',
+    edOnTime: 'Время ВКЛ',
+    edOffDay: 'День ВЫКЛ',
+    edOffTime: 'Время ВЫКЛ',
+    edRepeatDays: 'Дни повтора (пусто = разово)',
     edRemove: 'Удалить',
     edDragReorder: 'Перетащите для сортировки',
   },
@@ -205,18 +230,12 @@ const LANGUAGE_OPTIONS = [
   { code: 'ru', label: 'Русский (Russian)' },
 ];
 
-const OFFSET_REF_OPTIONS = [
-  { key: 'before_in', labelKey: 'edRefBeforeIn', shortKey: 'beforeIn', base: 'in', sign: -1 },
-  { key: 'after_in', labelKey: 'edRefAfterIn', shortKey: 'afterIn', base: 'in', sign: 1 },
-  { key: 'before_out', labelKey: 'edRefBeforeOut', shortKey: 'beforeOut', base: 'out', sign: -1 },
-  { key: 'after_out', labelKey: 'edRefAfterOut', shortKey: 'afterOut', base: 'out', sign: 1 },
-];
-
 const ICONS = {
   candle: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2H9V2zm3 3c-1.1 0-2 .9-2 2 0 .74.4 1.38 1 1.72V10H9v12h6V10h-2V8.72c.6-.34 1-.98 1-1.72 0-1.1-.9-2-2-2zm-1 7h2v8h-2v-8z"/></svg>',
-  power: '<svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.27 1.08-4.28 2.75-5.56L6.33 5.02A8.95 8.95 0 0 0 3 12a9 9 0 1 0 18 0c0-2.74-1.23-5.18-3.17-6.83z"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>',
   grip: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>',
 };
 
 function clamp(val, min, max) {
@@ -265,105 +284,32 @@ function triggerHaptic(node, enabled, type = 'selection') {
     if (navigator && typeof navigator.vibrate === 'function') {
       navigator.vibrate(type === 'failure' ? [25, 30, 25] : 8);
     }
-  } catch (_) {
-    // Ignore haptic errors
-  }
+  } catch (_) {}
 }
 
 function pad2(n) {
   return String(Math.floor(Math.abs(n))).padStart(2, '0');
 }
 
-function parseDateTimeState(stateObj) {
+function parseClockState(stateObj) {
   if (!stateObj || stateObj.state === 'unavailable' || stateObj.state === 'unknown') {
     return null;
   }
   const raw = String(stateObj.state || '').trim();
-  const hasDateAttr = stateObj.attributes?.has_date;
-  const hasTimeAttr = stateObj.attributes?.has_time;
-
-  if (Number.isFinite(Number(stateObj.attributes?.hour)) && Number.isFinite(Number(stateObj.attributes?.minute)) && !hasDateAttr) {
-    const now = new Date();
-    return {
-      date: now,
-      hour: clamp(Number(stateObj.attributes.hour), 0, 23),
-      minute: clamp(Number(stateObj.attributes.minute), 0, 59),
-      hasDate: false,
-      hasTime: true,
-    };
-  }
-
-  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+  const isoMatch = raw.match(/(\d{2}):(\d{2})/);
   if (isoMatch) {
-    const dt = new Date(
-      Number(isoMatch[1]),
-      Number(isoMatch[2]) - 1,
-      Number(isoMatch[3]),
-      Number(isoMatch[4]),
-      Number(isoMatch[5]),
-      0
-    );
-    return {
-      date: dt,
-      hour: dt.getHours(),
-      minute: dt.getMinutes(),
-      hasDate: true,
-      hasTime: true,
-    };
-  }
-
-  const dateOnlyMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (dateOnlyMatch) {
-    const dt = new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]), 12, 0, 0);
-    return {
-      date: dt,
-      hour: 12,
-      minute: 0,
-      hasDate: true,
-      hasTime: hasTimeAttr === true,
-    };
-  }
-
-  const timeMatch = raw.match(/(\d{1,2}):(\d{2})/);
-  if (timeMatch) {
-    const dt = new Date(raw);
-    if (!Number.isNaN(dt.getTime()) && raw.includes('T')) {
-      return {
-        date: dt,
-        hour: dt.getHours(),
-        minute: dt.getMinutes(),
-        hasDate: true,
-        hasTime: true,
-      };
+    if (raw.includes('T')) {
+      const dt = new Date(raw);
+      if (!Number.isNaN(dt.getTime())) {
+        return { hour: dt.getHours(), minute: dt.getMinutes() };
+      }
     }
-    const now = new Date();
     return {
-      date: now,
-      hour: clamp(Number(timeMatch[1]), 0, 23),
-      minute: clamp(Number(timeMatch[2]), 0, 59),
-      hasDate: false,
-      hasTime: true,
+      hour: clamp(Number(isoMatch[1]), 0, 23),
+      minute: clamp(Number(isoMatch[2]), 0, 59),
     };
   }
-
   return null;
-}
-
-function formatTimeHM(hour, minute) {
-  return `${pad2(hour)}:${pad2(minute)}`;
-}
-
-function formatDateShort(dateObj, lang) {
-  if (!dateObj) return '';
-  try {
-    return new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : lang, {
-      weekday: 'short',
-      day: '2-digit',
-      month: '2-digit',
-    }).format(dateObj);
-  } catch (_) {
-    return `${pad2(dateObj.getDate())}/${pad2(dateObj.getMonth() + 1)}`;
-  }
 }
 
 function shiftMinutes(baseTime, deltaMinutes) {
@@ -375,18 +321,37 @@ function shiftMinutes(baseTime, deltaMinutes) {
   };
 }
 
-function normalizeSlot(slot = {}, idx = 0) {
+function formatHM(hour, minute) {
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return '--:--';
+  return `${pad2(hour)}:${pad2(minute)}`;
+}
+
+function normalizeShabbatRule(rule = {}, idx = 0) {
   return {
-    name: slot.name || `Window ${idx + 1}`,
-    enable_entity: slot.enable_entity || '',
-    start_mode: slot.start_mode === 'offset' ? 'offset' : 'fixed',
-    start_entity: slot.start_entity || '',
-    start_offset_entity: slot.start_offset_entity || '',
-    start_offset_ref: slot.start_offset_ref || 'before_in',
-    end_mode: slot.end_mode === 'offset' ? 'offset' : 'fixed',
-    end_entity: slot.end_entity || '',
-    end_offset_entity: slot.end_offset_entity || '',
-    end_offset_ref: slot.end_offset_ref || 'after_in',
+    id: rule.id || `shabbat_${idx + 1}`,
+    name: rule.name || `Rule ${idx + 1}`,
+    enabled: rule.enabled !== false,
+    enable_entity: rule.enable_entity || '',
+    phase: rule.phase === 'after_out' ? 'after_out' : 'before_in',
+    offset_minutes: Number.isFinite(Number(rule.offset_minutes)) ? Number(rule.offset_minutes) : 20,
+    on_entities: Array.isArray(rule.on_entities) ? rule.on_entities : [],
+    off_entities: Array.isArray(rule.off_entities) ? rule.off_entities : [],
+  };
+}
+
+function normalizeManualRule(rule = {}, idx = 0) {
+  return {
+    id: rule.id || `manual_${idx + 1}`,
+    name: rule.name || `Schedule ${idx + 1}`,
+    enabled: rule.enabled !== false,
+    enable_entity: rule.enable_entity || '',
+    on_day: clamp(Number(rule.on_day ?? 0), 0, 6),
+    on_time: rule.on_time || '07:00',
+    off_day: clamp(Number(rule.off_day ?? 0), 0, 6),
+    off_time: rule.off_time || '08:00',
+    on_entities: Array.isArray(rule.on_entities) ? rule.on_entities : [],
+    off_entities: Array.isArray(rule.off_entities) ? rule.off_entities : [],
+    repeat_days: Array.isArray(rule.repeat_days) ? rule.repeat_days.map(Number) : [],
   };
 }
 
@@ -396,10 +361,10 @@ class ModernScheduleCard extends HTMLElement {
     this.attachShadow({ mode: 'open' });
     this._config = null;
     this._hass = null;
+    this._activeTab = 'shabbat';
     this._rendered = false;
     this._lastSignature = null;
     this._pendingTimers = new Map();
-    this._pendingValues = new Map();
     this._repeatTimer = null;
     this._repeatInterval = null;
     this._repeatCount = 0;
@@ -419,54 +384,70 @@ class ModernScheduleCard extends HTMLElement {
 
   static getStubConfig(hass) {
     let issurEntity = '';
-    let startEntity = '';
-    let endEntity = '';
-    let targetEntity = '';
-    let firstTimeEntity = '';
+    let shabbatIn = '';
+    let shabbatOut = '';
+    let sampleSwitch = '';
 
     if (hass && hass.states) {
       const ids = Object.keys(hass.states);
       issurEntity = ids.find((id) => /issur_melacha/i.test(id)) || '';
-      startEntity = ids.find((id) => /candle_lighting/i.test(id)) || '';
-      endEntity = ids.find((id) => /havdalah/i.test(id)) || '';
-      targetEntity =
-        ids.find((id) => (id.startsWith('switch.') || id.startsWith('water_heater.')) && /boiler|shabbat|light|דוד|שבת/i.test(id)) ||
-        ids.find((id) => id.startsWith('switch.')) ||
+      shabbatIn = ids.find((id) => /candle_lighting/i.test(id)) || '';
+      shabbatOut = ids.find((id) => /havdalah/i.test(id)) || '';
+      sampleSwitch =
+        ids.find((id) => id.startsWith('switch.') || id.startsWith('water_heater.') || id.startsWith('light.')) ||
         '';
-      firstTimeEntity =
-        ids.find((id) => id.startsWith('input_datetime.') || id.startsWith('time.')) || '';
     }
 
     return {
       name: '',
       language: 'auto',
-      primary_entity: '',
-      entity: targetEntity,
+      default_tab: 'shabbat',
       issur_melacha_entity: issurEntity,
-      shabbat_start_entity: startEntity,
-      shabbat_end_entity: endEntity,
+      shabbat_in_entity: shabbatIn,
+      shabbat_out_entity: shabbatOut,
+      chag_in_entity: '',
+      chag_out_entity: '',
+      default_before_in_minutes: 20,
+      default_after_out_minutes: 20,
+      before_in_offset_entity: '',
+      after_out_offset_entity: '',
       step_minutes: 5,
       hour_step: 1,
-      commit_delay: 600,
+      commit_delay: 400,
       show_relative: true,
-      quick_buttons: true,
-      lock_on_issur_melacha: false,
       show_shabbat_times: true,
-      compact: false,
+      lock_on_issur_melacha: false,
       haptic: true,
       rtl: 'auto',
-      slots: firstTimeEntity
-        ? [
-            normalizeSlot(
-              {
-                name: 'Schedule 1',
-                start_mode: 'fixed',
-                start_entity: firstTimeEntity,
-              },
-              0
-            ),
-          ]
-        : [],
+      shabbat_rules: [
+        normalizeShabbatRule(
+          {
+            name: 'Before Shabbat / Chag In',
+            enabled: true,
+            phase: 'before_in',
+            offset_minutes: 20,
+            on_entities: sampleSwitch ? [sampleSwitch] : [],
+            off_entities: sampleSwitch ? [sampleSwitch] : [],
+          },
+          0
+        ),
+      ],
+      manual_rules: [
+        normalizeManualRule(
+          {
+            name: 'Daily / Weekly Window',
+            enabled: true,
+            on_day: 0,
+            on_time: '07:00',
+            off_day: 0,
+            off_time: '08:00',
+            on_entities: sampleSwitch ? [sampleSwitch] : [],
+            off_entities: sampleSwitch ? [sampleSwitch] : [],
+            repeat_days: [0, 1, 2, 3, 4],
+          },
+          0
+        ),
+      ],
     };
   }
 
@@ -474,26 +455,39 @@ class ModernScheduleCard extends HTMLElement {
     this._config = {
       name: config?.name || config?.title || '',
       language: config?.language || 'auto',
-      primary_entity: config?.primary_entity || '',
-      entity: config?.entity || '',
+      default_tab: config?.default_tab === 'manual' ? 'manual' : 'shabbat',
       issur_melacha_entity: config?.issur_melacha_entity || '',
-      shabbat_start_entity: config?.shabbat_start_entity || '',
-      shabbat_end_entity: config?.shabbat_end_entity || '',
+      shabbat_in_entity: config?.shabbat_in_entity || '',
+      shabbat_out_entity: config?.shabbat_out_entity || '',
+      chag_in_entity: config?.chag_in_entity || '',
+      chag_out_entity: config?.chag_out_entity || '',
+      default_before_in_minutes: Number.isFinite(Number(config?.default_before_in_minutes))
+        ? Number(config.default_before_in_minutes)
+        : 20,
+      default_after_out_minutes: Number.isFinite(Number(config?.default_after_out_minutes))
+        ? Number(config.default_after_out_minutes)
+        : 20,
+      before_in_offset_entity: config?.before_in_offset_entity || '',
+      after_out_offset_entity: config?.after_out_offset_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
       hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
-      commit_delay: clamp(Number(config?.commit_delay ?? 600), 0, 5000),
+      commit_delay: clamp(Number(config?.commit_delay ?? 400), 0, 5000),
       show_relative: config?.show_relative !== false,
-      quick_buttons: config?.quick_buttons !== false,
-      lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       show_shabbat_times: config?.show_shabbat_times !== false,
-      compact: Boolean(config?.compact),
+      lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       haptic: config?.haptic !== false,
       rtl: config?.rtl !== undefined ? config.rtl : 'auto',
-      slots: Array.isArray(config?.slots)
-        ? config.slots.map((s, idx) => normalizeSlot(s, idx))
+      shabbat_rules: Array.isArray(config?.shabbat_rules)
+        ? config.shabbat_rules.map((r, i) => normalizeShabbatRule(r, i))
+        : [],
+      manual_rules: Array.isArray(config?.manual_rules)
+        ? config.manual_rules.map((r, i) => normalizeManualRule(r, i))
         : [],
     };
 
+    if (!this._rendered) {
+      this._activeTab = this._config.default_tab;
+    }
     this._rendered = false;
     this._lastSignature = null;
     this._renderStructure();
@@ -505,7 +499,7 @@ class ModernScheduleCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (!this._config) return;
-    const sig = `${this._getLang()}|${this._isRtl()}|${this._config.compact}|${this._config.slots.length}|${this._config.primary_entity}|${this._config.quick_buttons}`;
+    const sig = `${this._getLang()}|${this._isRtl()}|${this._activeTab}|${this._config.shabbat_rules.length}|${this._config.manual_rules.length}`;
     if (!this._rendered || sig !== this._lastSignature) {
       this._renderStructure();
     }
@@ -513,19 +507,24 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   getCardSize() {
-    const primaryExtra = this._config?.primary_entity ? 2 : 0;
-    if (this._config?.compact) return 2 + primaryExtra;
-    const slotsCount = Math.max(1, (this._config?.slots || []).length);
-    return 2 + primaryExtra + slotsCount * 2;
+    const count =
+      this._activeTab === 'shabbat'
+        ? this._config?.shabbat_rules?.length || 1
+        : this._config?.manual_rules?.length || 1;
+    return 2 + count * 3;
   }
 
   getGridOptions() {
-    const primaryExtra = this._config?.primary_entity ? 2 : 0;
-    if (this._config?.compact) {
-      return { columns: 6, min_columns: 4, rows: 2 + primaryExtra, min_rows: 2 };
-    }
-    const rows = Math.min(12, Math.max(4, 2 + primaryExtra + (this._config?.slots?.length || 1) * 2));
-    return { columns: 6, min_columns: 6, rows, min_rows: 3 };
+    const count =
+      this._activeTab === 'shabbat'
+        ? this._config?.shabbat_rules?.length || 1
+        : this._config?.manual_rules?.length || 1;
+    return {
+      columns: 6,
+      min_columns: 6,
+      rows: Math.min(14, Math.max(4, 2 + count * 3)),
+      min_rows: 4,
+    };
   }
 
   _getLang() {
@@ -538,8 +537,7 @@ class ModernScheduleCard extends HTMLElement {
     const lang = this._getLang();
     if (RTL_LANGS.has(lang)) return true;
     if (this._config?.language && this._config.language !== 'auto') return false;
-    const docDir = document.documentElement.dir || document.body.dir || '';
-    return docDir === 'rtl';
+    return (document.documentElement.dir || document.body.dir || '') === 'rtl';
   }
 
   _isIssurMelachaActive() {
@@ -553,220 +551,173 @@ class ModernScheduleCard extends HTMLElement {
     return Boolean(this._config.lock_on_issur_melacha && this._isIssurMelachaActive());
   }
 
-  _getShabbatTimes() {
-    const startObj = this._config.shabbat_start_entity
-      ? this._hass?.states?.[this._config.shabbat_start_entity]
+  _getBoundaryTimes() {
+    const chagIn = this._config.chag_in_entity ? parseClockState(this._hass?.states?.[this._config.chag_in_entity]) : null;
+    const shabbatIn = this._config.shabbat_in_entity
+      ? parseClockState(this._hass?.states?.[this._config.shabbat_in_entity])
       : null;
-    const endObj = this._config.shabbat_end_entity
-      ? this._hass?.states?.[this._config.shabbat_end_entity]
+    const chagOut = this._config.chag_out_entity
+      ? parseClockState(this._hass?.states?.[this._config.chag_out_entity])
       : null;
-    const parsedStart = parseDateTimeState(startObj);
-    const parsedEnd = parseDateTimeState(endObj);
+    const shabbatOut = this._config.shabbat_out_entity
+      ? parseClockState(this._hass?.states?.[this._config.shabbat_out_entity])
+      : null;
+
     return {
-      inTime: parsedStart ? { hour: parsedStart.hour, minute: parsedStart.minute } : null,
-      outTime: parsedEnd ? { hour: parsedEnd.hour, minute: parsedEnd.minute } : null,
+      inTime: chagIn || shabbatIn,
+      outTime: chagOut || shabbatOut,
     };
   }
 
-  _scheduleServiceCommit(key, commitFn) {
-    const delay = this._config.commit_delay ?? 600;
+  _getRuleOffsetMinutes(rule) {
+    if (rule.phase === 'before_in' && this._config.before_in_offset_entity) {
+      const v = Number(this._hass?.states?.[this._config.before_in_offset_entity]?.state);
+      if (Number.isFinite(v)) return Math.round(v);
+    }
+    if (rule.phase === 'after_out' && this._config.after_out_offset_entity) {
+      const v = Number(this._hass?.states?.[this._config.after_out_offset_entity]?.state);
+      if (Number.isFinite(v)) return Math.round(v);
+    }
+    if (Number.isFinite(Number(rule.offset_minutes))) {
+      return Math.round(Number(rule.offset_minutes));
+    }
+    return rule.phase === 'before_in'
+      ? this._config.default_before_in_minutes
+      : this._config.default_after_out_minutes;
+  }
+
+  _emitConfigUpdate(mutateFn) {
+    const nextConfig = {
+      ...this._config,
+      shabbat_rules: this._config.shabbat_rules.map((r) => ({
+        ...r,
+        on_entities: [...r.on_entities],
+        off_entities: [...r.off_entities],
+      })),
+      manual_rules: this._config.manual_rules.map((r) => ({
+        ...r,
+        on_entities: [...r.on_entities],
+        off_entities: [...r.off_entities],
+        repeat_days: [...r.repeat_days],
+      })),
+    };
+    mutateFn(nextConfig);
+    this._config = nextConfig;
+    this._rendered = false;
+    this._renderStructure();
+    this._updateState();
+
+    const delay = this._config.commit_delay ?? 400;
     if (delay <= 0) {
-      commitFn();
+      fireEvent(this, 'config-changed', { config: nextConfig });
       return;
     }
-    if (this._pendingTimers.has(key)) {
-      clearTimeout(this._pendingTimers.get(key));
+    if (this._pendingTimers.has('config')) {
+      clearTimeout(this._pendingTimers.get('config'));
     }
-    this._updateSavingIndicator(true);
     const timer = setTimeout(() => {
-      this._pendingTimers.delete(key);
-      this._pendingValues.delete(key);
-      this._updateSavingIndicator(this._pendingTimers.size > 0);
-      commitFn();
+      this._pendingTimers.delete('config');
+      fireEvent(this, 'config-changed', { config: this._config });
     }, delay);
-    this._pendingTimers.set(key, timer);
+    this._pendingTimers.set('config', timer);
   }
 
-  _updateSavingIndicator(isSaving) {
-    const el = this.shadowRoot?.getElementById('saving-badge');
-    if (el) {
-      el.style.display = isSaving ? 'inline-flex' : 'none';
-    }
-  }
-
-  _getCurrentFixedTime(entityId) {
-    if (this._pendingValues.has(entityId)) {
-      return this._pendingValues.get(entityId);
-    }
-    const parsed = parseDateTimeState(this._hass?.states?.[entityId]);
-    if (parsed) {
-      return { hour: parsed.hour, minute: parsed.minute, date: parsed.date, hasDate: parsed.hasDate };
-    }
-    return { hour: 18, minute: 0, date: new Date(), hasDate: false };
-  }
-
-  _commitFixedTime(entityId, nextObj) {
-    if (!entityId || !this._hass) return;
+  _toggleEntityState(entityId) {
+    if (!entityId || !this._hass?.states?.[entityId]) return;
     const domain = entityId.split('.')[0];
-    const timeStr = `${pad2(nextObj.hour)}:${pad2(nextObj.minute)}:00`;
-    if (domain === 'input_datetime') {
-      const payload = { entity_id: entityId, time: timeStr };
-      if (nextObj.hasDate && nextObj.date) {
-        payload.date = `${nextObj.date.getFullYear()}-${pad2(nextObj.date.getMonth() + 1)}-${pad2(nextObj.date.getDate())}`;
-      }
-      this._hass.callService('input_datetime', 'set_datetime', payload);
-    } else if (domain === 'time') {
-      this._hass.callService('time', 'set_value', { entity_id: entityId, time: timeStr });
-    } else if (domain === 'datetime') {
-      const dt = nextObj.date ? new Date(nextObj.date) : new Date();
-      dt.setHours(nextObj.hour, nextObj.minute, 0, 0);
-      this._hass.callService('datetime', 'set_value', {
-        entity_id: entityId,
-        datetime: dt.toISOString(),
-      });
-    }
+    const isOn = this._hass.states[entityId].state === 'on';
+    triggerHaptic(this, this._config.haptic, 'light');
+    this._hass.callService(domain, isOn ? 'turn_off' : 'turn_on', { entity_id: entityId });
   }
 
-  _adjustFixedTime(entityId, deltaMinutes) {
-    if (!entityId || this._isLocked()) return;
-    const current = this._getCurrentFixedTime(entityId);
-    const totalRaw = current.hour * 60 + current.minute + deltaMinutes;
-    const dayShift = Math.floor(totalRaw / 1440);
-    const wrappedMinutes = ((totalRaw % 1440) + 1440) % 1440;
-    const nextDate = current.date ? new Date(current.date) : new Date();
-    if (current.hasDate && dayShift !== 0) {
-      nextDate.setDate(nextDate.getDate() + dayShift);
-    }
-    const next = {
-      hour: Math.floor(wrappedMinutes / 60),
-      minute: wrappedMinutes % 60,
-      date: nextDate,
-      hasDate: current.hasDate,
-    };
-    this._pendingValues.set(entityId, next);
-    triggerHaptic(this, this._config.haptic, 'selection');
-    this._updateState();
-    this._scheduleServiceCommit(entityId, () => {
-      const finalVal = this._pendingValues.get(entityId) || next;
-      this._commitFixedTime(entityId, finalVal);
-    });
-  }
-
-  _setExactFixedTime(entityId, rawValue) {
-    if (!entityId || !rawValue || this._isLocked()) return;
-    const parts = String(rawValue).split(':').map(Number);
-    if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return;
-    const current = this._getCurrentFixedTime(entityId);
-    const next = {
-      hour: clamp(parts[0], 0, 23),
-      minute: clamp(parts[1], 0, 59),
-      date: current.date,
-      hasDate: current.hasDate,
-    };
-    this._pendingValues.set(entityId, next);
-    triggerHaptic(this, this._config.haptic, 'selection');
-    this._updateState();
-    this._scheduleServiceCommit(entityId, () => {
-      this._commitFixedTime(entityId, next);
-    });
-  }
-
-  _setQuickPreset(entityId, targetKind) {
-    if (!entityId || this._isLocked()) return;
-    const current = this._getCurrentFixedTime(entityId);
-    const now = new Date();
-    let nextDate = new Date(now);
-    let hour = current.hour;
-    let minute = current.minute;
-
-    if (targetKind === 'tomorrow') {
-      nextDate.setDate(now.getDate() + 1);
-    } else if (targetKind === 'shabbat_in') {
-      const sh = this._getShabbatTimes().inTime;
-      if (sh) {
-        hour = sh.hour;
-        minute = sh.minute;
-      }
-    } else if (targetKind === 'shabbat_out') {
-      const sh = this._getShabbatTimes().outTime;
-      if (sh) {
-        hour = sh.hour;
-        minute = sh.minute;
-      }
-    }
-
-    const next = { hour, minute, date: nextDate, hasDate: current.hasDate };
-    this._pendingValues.set(entityId, next);
-    triggerHaptic(this, this._config.haptic, 'selection');
-    this._updateState();
-    this._scheduleServiceCommit(entityId, () => {
-      this._commitFixedTime(entityId, next);
-    });
-  }
-
-  _adjustOffsetMinutes(entityId, deltaMinutes) {
-    if (!entityId || this._isLocked()) return;
-    const stateObj = this._hass?.states?.[entityId];
-    if (!stateObj) return;
-    const domain = entityId.split('.')[0];
-    const min = Number.isFinite(Number(stateObj.attributes?.min)) ? Number(stateObj.attributes.min) : 0;
-    const max = Number.isFinite(Number(stateObj.attributes?.max)) ? Number(stateObj.attributes.max) : 240;
-    const baseCurrent = this._pendingValues.has(entityId)
-      ? this._pendingValues.get(entityId)
-      : Number(stateObj.state);
-    const base = Number.isNaN(Number(baseCurrent)) ? 0 : Number(baseCurrent);
-    const next = clamp(Math.round(base + deltaMinutes), min, max);
-    this._pendingValues.set(entityId, next);
-    triggerHaptic(this, this._config.haptic, 'selection');
-    this._updateState();
-    this._scheduleServiceCommit(entityId, () => {
-      const valToSend = this._pendingValues.has(entityId) ? this._pendingValues.get(entityId) : next;
-      this._hass.callService(domain, 'set_value', {
-        entity_id: entityId,
-        value: valToSend,
-      });
-    });
-  }
-
-  _toggleEntity(entityId, checkLock = true) {
-    if (!entityId) return;
-    if (checkLock && this._isLocked()) {
+  _adjustManualTime(ruleIdx, field, deltaMinutes) {
+    if (this._isLocked()) {
       triggerHaptic(this, this._config.haptic, 'failure');
       return;
     }
-    const stateObj = this._hass?.states?.[entityId];
-    if (!stateObj || stateObj.state === 'unavailable' || stateObj.state === 'unknown') return;
-    const domain = entityId.split('.')[0];
-    const isOn = stateObj.state === 'on';
-    triggerHaptic(this, this._config.haptic, 'light');
-    this._hass.callService(domain, isOn ? 'turn_off' : 'turn_on', {
-      entity_id: entityId,
+    const rule = this._config.manual_rules[ruleIdx];
+    if (!rule) return;
+    const [hh, mm] = String(rule[field] || '08:00').split(':').map(Number);
+    const baseHour = Number.isFinite(hh) ? hh : 8;
+    const baseMin = Number.isFinite(mm) ? mm : 0;
+    const total = baseHour * 60 + baseMin + deltaMinutes;
+    const dayDelta = Math.floor(total / 1440);
+    const wrapped = (((total % 1440) + 1440) % 1440);
+    const nextTime = formatHM(Math.floor(wrapped / 60), wrapped % 60);
+    const dayField = field === 'on_time' ? 'on_day' : 'off_day';
+    const nextDay = (((Number(rule[dayField] ?? 0) + dayDelta) % 7) + 7) % 7;
+
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._emitConfigUpdate((cfg) => {
+      cfg.manual_rules[ruleIdx][field] = nextTime;
+      if (dayDelta !== 0) {
+        cfg.manual_rules[ruleIdx][dayField] = nextDay;
+      }
     });
   }
 
-  _openMoreInfo(entityId) {
-    if (!entityId) return;
-    fireEvent(this, 'hass-more-info', { entityId });
+  _cycleDay(ruleIdx, dayField, dir) {
+    if (this._isLocked()) return;
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._emitConfigUpdate((cfg) => {
+      const cur = Number(cfg.manual_rules[ruleIdx][dayField] ?? 0);
+      cfg.manual_rules[ruleIdx][dayField] = (((cur + dir) % 7) + 7) % 7;
+    });
   }
 
-  _formatRelativeToNow(targetDate, hour, minute, lang) {
-    if (!this._config.show_relative) return '';
-    const now = new Date();
-    const target = targetDate ? new Date(targetDate) : new Date(now);
-    target.setHours(hour, minute, 0, 0);
-    if (!targetDate && target.getTime() < now.getTime()) {
-      target.setDate(target.getDate() + 1);
+  _toggleRepeatDay(ruleIdx, dayIdx) {
+    if (this._isLocked()) return;
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._emitConfigUpdate((cfg) => {
+      const arr = cfg.manual_rules[ruleIdx].repeat_days || [];
+      const exists = arr.includes(dayIdx);
+      cfg.manual_rules[ruleIdx].repeat_days = exists
+        ? arr.filter((d) => d !== dayIdx)
+        : [...arr, dayIdx].sort((a, b) => a - b);
+    });
+  }
+
+  _toggleRuleEnabled(kind, idx) {
+    const listKey = kind === 'shabbat' ? 'shabbat_rules' : 'manual_rules';
+    const rule = this._config[listKey]?.[idx];
+    if (!rule) return;
+
+    if (kind === 'shabbat' && rule.enable_entity && this._hass?.states?.[rule.enable_entity]) {
+      this._toggleEntityState(rule.enable_entity);
+      return;
     }
-    const diffMins = Math.round((target.getTime() - now.getTime()) / 60000);
-    if (diffMins < 0) {
-      return t(lang, 'pastLabel');
+    if (kind === 'manual' && rule.enable_entity && this._hass?.states?.[rule.enable_entity]) {
+      this._toggleEntityState(rule.enable_entity);
+      return;
     }
-    const h = Math.floor(diffMins / 60);
-    const m = diffMins % 60;
-    const parts = [];
-    if (h > 0) parts.push(`${h}${t(lang, 'hourShort')}`);
-    if (m > 0 || h === 0) parts.push(`${m}${t(lang, 'minShort')}`);
-    return `${t(lang, 'inPrefix')} ${parts.join(' ')}`;
+
+    if (this._isLocked()) {
+      triggerHaptic(this, this._config.haptic, 'failure');
+      return;
+    }
+    triggerHaptic(this, this._config.haptic, 'light');
+    this._emitConfigUpdate((cfg) => {
+      cfg[listKey][idx].enabled = !cfg[listKey][idx].enabled;
+    });
+  }
+
+  _isRuleEnabled(kind, rule) {
+    if (rule.enable_entity && this._hass?.states?.[rule.enable_entity]) {
+      return this._hass.states[rule.enable_entity].state === 'on';
+    }
+    return Boolean(rule.enabled);
+  }
+
+  _getEntityFriendlyName(entityId) {
+    return this._hass?.states?.[entityId]?.attributes?.friendly_name || entityId;
+  }
+
+  _getEntityStateLabel(entityId) {
+    const st = this._hass?.states?.[entityId]?.state;
+    if (!st) return '';
+    if (st === 'on') return 'ON';
+    if (st === 'off') return 'OFF';
+    return st;
   }
 
   _startHoldRepeat(stepFn) {
@@ -777,151 +728,192 @@ class ModernScheduleCard extends HTMLElement {
       this._repeatInterval = setInterval(() => {
         this._repeatCount += 1;
         stepFn();
-        if (this._repeatCount > 12 && this._repeatInterval) {
+        if (this._repeatCount > 10 && this._repeatInterval) {
           clearInterval(this._repeatInterval);
-          this._repeatInterval = setInterval(stepFn, 75);
+          this._repeatInterval = setInterval(stepFn, 80);
         }
       }, 150);
-    }, 360);
+    }, 350);
   }
 
   _stopHoldRepeat() {
-    if (this._repeatTimer) {
-      clearTimeout(this._repeatTimer);
-      this._repeatTimer = null;
-    }
-    if (this._repeatInterval) {
-      clearInterval(this._repeatInterval);
-      this._repeatInterval = null;
-    }
+    if (this._repeatTimer) clearTimeout(this._repeatTimer);
+    if (this._repeatInterval) clearInterval(this._repeatInterval);
+    this._repeatTimer = null;
+    this._repeatInterval = null;
     this._repeatCount = 0;
   }
 
-  _renderEndpointHtml(slotIdx, side, mode, lang) {
-    const isStart = side === 'start';
-    const badgeLabel = t(lang, isStart ? 'onLabel' : 'offLabel');
-    const badgeClass = isStart ? 'ep-badge-on' : 'ep-badge-off';
-    const hStep = this._config.hour_step || 1;
-
-    if (mode === 'offset') {
-      return `
-        <div class="endpoint-box" data-slot="${slotIdx}" data-side="${side}" data-mode="offset">
-          <div class="ep-top">
-            <span class="ep-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span>
-            <span class="ep-computed" id="ep-comp-${slotIdx}-${side}"></span>
-          </div>
-          <div class="picker-controls">
-            <button type="button" class="step-btn" data-action="offset-dec" data-slot="${slotIdx}" data-side="${side}" aria-label="-">−</button>
-            <div class="offset-readout" id="ep-val-${slotIdx}-${side}">0 ${escapeHtml(t(lang, 'minShort'))}</div>
-            <button type="button" class="step-btn" data-action="offset-inc" data-slot="${slotIdx}" data-side="${side}" aria-label="+">+</button>
-          </div>
-          <div class="ep-sub-label" id="ep-ref-${slotIdx}-${side}"></div>
-        </div>
-      `;
+  _renderEntityChips(entities = [], lang) {
+    if (!entities.length) {
+      return `<span class="muted-chip">${escapeHtml(t(lang, 'noEntitiesSelected'))}</span>`;
     }
-
-    return `
-      <div class="endpoint-box" data-slot="${slotIdx}" data-side="${side}" data-mode="fixed">
-        <div class="ep-top">
-          <span class="ep-badge ${badgeClass}">${escapeHtml(badgeLabel)}</span>
-          <div class="hour-nudges">
-            <button type="button" class="mini-nudge" data-action="hour-dec" data-slot="${slotIdx}" data-side="${side}" title="-${hStep}h">−${hStep}h</button>
-            <button type="button" class="mini-nudge" data-action="hour-inc" data-slot="${slotIdx}" data-side="${side}" title="+${hStep}h">+${hStep}h</button>
-          </div>
-        </div>
-        <div class="picker-controls">
-          <button type="button" class="step-btn" data-action="min-dec" data-slot="${slotIdx}" data-side="${side}" aria-label="-">−</button>
-          <label class="time-pill-wrap">
-            <span class="time-display" id="ep-val-${slotIdx}-${side}">--:--</span>
-            <input type="time" class="native-time-input" data-slot="${slotIdx}" data-side="${side}" aria-label="${escapeHtml(badgeLabel)}" />
-          </label>
-          <button type="button" class="step-btn" data-action="min-inc" data-slot="${slotIdx}" data-side="${side}" aria-label="+">+</button>
-        </div>
-        <div class="ep-sub-label ep-rel" id="ep-rel-${slotIdx}-${side}"></div>
-      </div>
-    `;
+    return entities
+      .map((eid) => {
+        const name = this._getEntityFriendlyName(eid);
+        const st = this._getEntityStateLabel(eid);
+        const isOn = st === 'ON';
+        return `
+          <button type="button" class="entity-chip ${isOn ? 'is-on' : ''}" data-entity="${escapeHtml(eid)}" title="${escapeHtml(eid)}">
+            <span class="dot"></span>
+            <span>${escapeHtml(name)}</span>
+          </button>
+        `;
+      })
+      .join('');
   }
 
-  _renderPrimaryEntityHtml(lang) {
-    if (!this._config.primary_entity) return '';
+  _renderShabbatTab(lang, boundaries) {
+    const rules = this._config.shabbat_rules;
+    if (!rules.length) {
+      return `<div class="empty-box">${escapeHtml(t(lang, 'emptyShabbat'))}</div>`;
+    }
+
+    return rules
+      .map((rule, idx) => {
+        const enabled = this._isRuleEnabled('shabbat', rule);
+        const mins = this._getRuleOffsetMinutes(rule);
+        const isBeforeIn = rule.phase === 'before_in';
+        const base = isBeforeIn ? boundaries.inTime : boundaries.outTime;
+        const sign = isBeforeIn ? -1 : 1;
+        const computed = base ? shiftMinutes(base, sign * mins) : null;
+        const phaseLabel = isBeforeIn ? t(lang, 'beforeInLabel') : t(lang, 'afterOutLabel');
+
+        return `
+          <div class="rule-card ${enabled ? '' : 'is-off'}">
+            <div class="rule-top">
+              <div class="rule-title-wrap">
+                <span class="rule-name">${escapeHtml(rule.name)}</span>
+                <span class="meta-pill">${escapeHtml(phaseLabel)} · ${mins} ${escapeHtml(t(lang, 'minShort'))}${computed ? ` (${formatHM(computed.hour, computed.minute)})` : ''}</span>
+              </div>
+              <button type="button" class="toggle-switch" data-kind="shabbat" data-idx="${idx}" role="switch" aria-checked="${enabled}">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="entity-groups">
+              <div class="entity-group">
+                <div class="group-label">${escapeHtml(t(lang, 'onDevices'))}</div>
+                <div class="chips-wrap">${this._renderEntityChips(rule.on_entities, lang)}</div>
+              </div>
+              <div class="entity-group">
+                <div class="group-label">${escapeHtml(t(lang, 'offDevices'))}</div>
+                <div class="chips-wrap">${this._renderEntityChips(rule.off_entities, lang)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  _renderManualTab(lang) {
+    const rules = this._config.manual_rules;
+    if (!rules.length) {
+      return `<div class="empty-box">${escapeHtml(t(lang, 'emptyManual'))}</div>`;
+    }
+
     const hStep = this._config.hour_step || 1;
-    const shabbatTimes = this._getShabbatTimes();
-    return `
-      <div class="primary-stepper-box">
-        <div class="primary-head">
-          <span class="primary-label" id="primary-entity-label"></span>
-          <span class="primary-rel" id="primary-rel-text"></span>
-        </div>
-        <div class="primary-controls-row">
-          <button type="button" class="step-btn lg-step" data-action="primary-min-dec" aria-label="-">−</button>
-          <label class="time-pill-wrap lg-pill">
-            <span class="time-display lg-time" id="primary-time-display">--:--</span>
-            <input type="time" class="native-time-input" id="primary-native-time" />
-          </label>
-          <button type="button" class="step-btn lg-step" data-action="primary-min-inc" aria-label="+">+</button>
-        </div>
-        <div class="quick-row" ${this._config.quick_buttons ? '' : 'style="display:none;"'}>
-          <button type="button" class="quick-chip" data-action="primary-hour-dec">−${hStep}${escapeHtml(t(lang, 'hourShort'))}</button>
-          <button type="button" class="quick-chip" data-action="primary-hour-inc">+${hStep}${escapeHtml(t(lang, 'hourShort'))}</button>
-          <button type="button" class="quick-chip" data-quick="today">${escapeHtml(t(lang, 'todayBtn'))}</button>
-          <button type="button" class="quick-chip" data-quick="tomorrow">${escapeHtml(t(lang, 'tomorrowBtn'))}</button>
-          ${
-            shabbatTimes.inTime
-              ? `<button type="button" class="quick-chip shabbat-chip" data-quick="shabbat_in">${escapeHtml(t(lang, 'shabbatInBtn'))}</button>`
-              : ''
-          }
-          ${
-            shabbatTimes.outTime
-              ? `<button type="button" class="quick-chip shabbat-chip" data-quick="shabbat_out">${escapeHtml(t(lang, 'shabbatOutBtn'))}</button>`
-              : ''
-          }
-        </div>
-      </div>
-    `;
+    const dayLabel = (dIdx) => WEEKDAYS[dIdx]?.[lang] || WEEKDAYS[dIdx]?.en || '';
+
+    return rules
+      .map((rule, idx) => {
+        const enabled = this._isRuleEnabled('manual', rule);
+        const isRecurring = Array.isArray(rule.repeat_days) && rule.repeat_days.length > 0;
+
+        const repeatChipsHtml = WEEKDAYS.map((wd) => {
+          const active = rule.repeat_days.includes(wd.idx);
+          const lbl = wd[lang] || wd.en;
+          return `
+            <button type="button" class="day-pill ${active ? 'active' : ''}" data-rule="${idx}" data-day="${wd.idx}">
+              ${escapeHtml(lbl)}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rule-card ${enabled ? '' : 'is-off'}">
+            <div class="rule-top">
+              <div class="rule-title-wrap">
+                <span class="rule-name">${escapeHtml(rule.name)}</span>
+                <span class="meta-pill ${isRecurring ? 'is-recurring' : ''}">
+                  ${isRecurring ? `${ICONS.repeat} ${escapeHtml(t(lang, 'recurring'))}` : escapeHtml(t(lang, 'oneTime'))}
+                </span>
+              </div>
+              <button type="button" class="toggle-switch" data-kind="manual" data-idx="${idx}" role="switch" aria-checked="${enabled}">
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div class="schedule-grid">
+              <div class="time-col">
+                <div class="col-caption">${escapeHtml(t(lang, 'onTime'))}</div>
+                <div class="day-stepper" dir="ltr">
+                  <button type="button" class="tiny-btn" data-maction="day-prev" data-rule="${idx}" data-field="on_day">‹</button>
+                  <span class="day-readout">${escapeHtml(dayLabel(rule.on_day))}</span>
+                  <button type="button" class="tiny-btn" data-maction="day-next" data-rule="${idx}" data-field="on_day">›</button>
+                </div>
+                <div class="clock-stepper" dir="ltr">
+                  <button type="button" class="step-btn" data-maction="min-dec" data-rule="${idx}" data-field="on_time">−</button>
+                  <span class="clock-val">${escapeHtml(rule.on_time)}</span>
+                  <button type="button" class="step-btn" data-maction="min-inc" data-rule="${idx}" data-field="on_time">+</button>
+                </div>
+                <div class="hour-row" dir="ltr">
+                  <button type="button" class="mini-btn" data-maction="hour-dec" data-rule="${idx}" data-field="on_time">−${hStep}h</button>
+                  <button type="button" class="mini-btn" data-maction="hour-inc" data-rule="${idx}" data-field="on_time">+${hStep}h</button>
+                </div>
+              </div>
+
+              <div class="time-col">
+                <div class="col-caption">${escapeHtml(t(lang, 'offTime'))}</div>
+                <div class="day-stepper" dir="ltr">
+                  <button type="button" class="tiny-btn" data-maction="day-prev" data-rule="${idx}" data-field="off_day">‹</button>
+                  <span class="day-readout">${escapeHtml(dayLabel(rule.off_day))}</span>
+                  <button type="button" class="tiny-btn" data-maction="day-next" data-rule="${idx}" data-field="off_day">›</button>
+                </div>
+                <div class="clock-stepper" dir="ltr">
+                  <button type="button" class="step-btn" data-maction="min-dec" data-rule="${idx}" data-field="off_time">−</button>
+                  <span class="clock-val">${escapeHtml(rule.off_time)}</span>
+                  <button type="button" class="step-btn" data-maction="min-inc" data-rule="${idx}" data-field="off_time">+</button>
+                </div>
+                <div class="hour-row" dir="ltr">
+                  <button type="button" class="mini-btn" data-maction="hour-dec" data-rule="${idx}" data-field="off_time">−${hStep}h</button>
+                  <button type="button" class="mini-btn" data-maction="hour-inc" data-rule="${idx}" data-field="off_time">+${hStep}h</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="repeat-bar">
+              ${repeatChipsHtml}
+            </div>
+
+            <div class="entity-groups">
+              <div class="entity-group">
+                <div class="group-label">${escapeHtml(t(lang, 'onDevices'))}</div>
+                <div class="chips-wrap">${this._renderEntityChips(rule.on_entities, lang)}</div>
+              </div>
+              <div class="entity-group">
+                <div class="group-label">${escapeHtml(t(lang, 'offDevices'))}</div>
+                <div class="chips-wrap">${this._renderEntityChips(rule.off_entities, lang)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
   }
 
   _renderStructure() {
     if (!this._config) return;
     const lang = this._getLang();
     const isRtl = this._isRtl();
-    this._lastSignature = `${lang}|${isRtl}|${this._config.compact}|${this._config.slots.length}|${this._config.primary_entity}|${this._config.quick_buttons}`;
+    this._lastSignature = `${lang}|${isRtl}|${this._activeTab}|${this._config.shabbat_rules.length}|${this._config.manual_rules.length}`;
 
-    const primaryHtml = this._renderPrimaryEntityHtml(lang);
-    const slotsHtml =
-      this._config.slots.length === 0 && !this._config.primary_entity
-        ? `<div class="empty-state">${escapeHtml(t(lang, 'noSlots'))}</div>`
-        : this._config.slots
-            .map((slot, idx) => {
-              const hasStart =
-                slot.start_mode === 'offset' ? Boolean(slot.start_offset_entity) : Boolean(slot.start_entity);
-              const hasEnd =
-                slot.end_mode === 'offset' ? Boolean(slot.end_offset_entity) : Boolean(slot.end_entity);
-              const hasEnable = Boolean(slot.enable_entity);
-
-              return `
-                <div class="slot-card" data-slot="${idx}">
-                  <div class="slot-header">
-                    <span class="slot-title" id="slot-title-${idx}">${escapeHtml(slot.name)}</span>
-                    ${
-                      hasEnable
-                        ? `<button type="button" class="slot-switch" id="slot-sw-${idx}" data-slot="${idx}" role="switch" aria-checked="true">
-                            <span class="slot-switch-thumb"></span>
-                          </button>`
-                        : ''
-                    }
-                  </div>
-                  ${
-                    this._config.compact
-                      ? `<div class="compact-slot-summary" id="slot-compact-${idx}">--:-- → --:--</div>`
-                      : `<div class="endpoints-grid ${hasStart && hasEnd ? 'two-cols' : 'one-col'}">
-                          ${hasStart ? this._renderEndpointHtml(idx, 'start', slot.start_mode, lang) : ''}
-                          ${hasEnd ? this._renderEndpointHtml(idx, 'end', slot.end_mode, lang) : ''}
-                        </div>`
-                  }
-                </div>
-              `;
-            })
-            .join('');
+    const boundaries = this._getBoundaryTimes();
+    const bodyHtml =
+      this._activeTab === 'shabbat'
+        ? this._renderShabbatTab(lang, boundaries)
+        : this._renderManualTab(lang);
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -932,9 +924,9 @@ class ModernScheduleCard extends HTMLElement {
           --msc-text: var(--primary-text-color, #1f2937);
           --msc-subtext: var(--secondary-text-color, #6b7280);
           --msc-ui: var(--primary-color, #0284c7);
-          --msc-ui-soft: color-mix(in srgb, var(--msc-ui) 12%, transparent);
+          --msc-ui-soft: color-mix(in srgb, var(--msc-ui) 13%, transparent);
           --msc-divider: var(--divider-color, rgba(128, 128, 128, 0.2));
-          --msc-surface: rgba(127, 127, 127, 0.06);
+          --msc-surface: rgba(127, 127, 127, 0.05);
           --msc-shabbat: #d97706;
           --msc-shabbat-soft: rgba(245, 158, 11, 0.16);
         }
@@ -943,547 +935,404 @@ class ModernScheduleCard extends HTMLElement {
           background: var(--msc-bg);
           border-radius: var(--msc-radius);
           color: var(--msc-text);
-          box-sizing: border-box;
-          overflow: hidden;
           padding: 14px;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 11px;
+          box-sizing: border-box;
         }
 
-        ha-card.is-issur {
-          box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.42), var(--ha-card-box-shadow, none);
-        }
-
-        .card-header {
+        .top-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
         }
 
-        .title-group {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          min-width: 0;
-        }
-
-        .title-btn {
-          background: none;
-          border: none;
-          padding: 0;
+        .card-title {
           margin: 0;
-          font: inherit;
-          font-size: 1.02rem;
-          font-weight: 600;
+          font-size: 1.04rem;
+          font-weight: 700;
           color: var(--msc-text);
-          cursor: pointer;
-          text-align: start;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
 
-        .title-btn:hover { color: var(--msc-ui); }
-
-        .saving-badge {
-          display: none;
-          font-size: 0.7rem;
-          font-weight: 600;
-          color: var(--msc-ui);
-          background: var(--msc-ui-soft);
-          padding: 2px 7px;
-          border-radius: 999px;
-        }
-
-        .header-right {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          flex-shrink: 0;
-        }
-
-        .shabbat-pill {
+        .status-pill {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
+          gap: 5px;
           font-size: 0.74rem;
-          font-weight: 600;
-          padding: 3px 9px;
+          font-weight: 700;
+          padding: 4px 10px;
           border-radius: 999px;
-          color: var(--msc-subtext);
           background: rgba(127, 127, 127, 0.12);
+          color: var(--msc-subtext);
           white-space: nowrap;
         }
 
-        .shabbat-pill svg { width: 13px; height: 13px; fill: currentColor; }
-
-        ha-card.is-issur .shabbat-pill {
-          color: #b45309;
+        .status-pill.is-active {
           background: var(--msc-shabbat-soft);
+          color: #b45309;
         }
 
-        .target-power-btn {
-          width: 32px;
-          height: 32px;
-          border-radius: 9px;
+        .status-pill svg { width: 13px; height: 13px; fill: currentColor; }
+
+        .segmented {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 4px;
+          padding: 3px;
+          border-radius: 11px;
+          background: var(--msc-surface);
           border: 1px solid var(--msc-divider);
-          background: var(--msc-bg);
+        }
+
+        .seg-btn {
+          border: none;
+          background: transparent;
           color: var(--msc-subtext);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
+          font-family: inherit;
+          font-size: 0.84rem;
+          font-weight: 700;
+          padding: 7px 10px;
+          border-radius: 8px;
           cursor: pointer;
-          padding: 0;
-          transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+          transition: all 0.15s ease;
         }
 
-        .target-power-btn svg { width: 17px; height: 17px; fill: currentColor; }
-        .target-power-btn.is-on {
-          background: var(--msc-ui);
-          border-color: var(--msc-ui);
-          color: #ffffff;
+        .seg-btn.active {
+          background: var(--msc-bg);
+          color: var(--msc-text);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
 
-        .shabbat-times-bar {
+        .times-strip {
           display: none;
           align-items: center;
           justify-content: space-between;
-          gap: 10px;
           padding: 7px 11px;
-          border-radius: 9px;
+          border-radius: 10px;
           background: var(--msc-surface);
-          border: 1px solid var(--msc-divider);
           font-size: 0.8rem;
           color: var(--msc-subtext);
           font-variant-numeric: tabular-nums;
         }
 
-        .shabbat-times-bar.visible { display: flex; }
-
-        .shabbat-time-item {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-        }
-
-        .shabbat-time-item strong {
-          color: var(--msc-text);
-          font-weight: 700;
-        }
+        .times-strip.visible { display: flex; }
+        .times-strip strong { color: var(--msc-text); }
 
         .lock-banner {
           display: none;
           align-items: center;
-          justify-content: center;
           gap: 6px;
-          padding: 6px 10px;
-          border-radius: 8px;
+          padding: 7px 10px;
+          border-radius: 9px;
           background: var(--msc-shabbat-soft);
           color: #b45309;
           font-size: 0.78rem;
-          font-weight: 600;
+          font-weight: 700;
         }
 
         ha-card.is-locked .lock-banner { display: flex; }
         .lock-banner svg { width: 14px; height: 14px; fill: currentColor; }
 
-        .primary-stepper-box {
-          border: 1px solid var(--msc-divider);
+        .rules-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .rule-card {
           border-radius: 12px;
           padding: 11px;
           background: var(--msc-surface);
           display: flex;
           flex-direction: column;
           gap: 9px;
+          transition: opacity 0.16s ease;
         }
 
-        .primary-head {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          font-size: 0.84rem;
+        .rule-card.is-off {
+          opacity: 0.56;
         }
 
-        .primary-label {
-          font-weight: 600;
-          color: var(--msc-text);
-        }
-
-        .primary-rel {
-          font-size: 0.76rem;
-          font-weight: 600;
-          color: var(--msc-ui);
-        }
-
-        .primary-rel.is-past {
-          color: #dc2626;
-        }
-
-        .primary-controls-row {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          direction: ltr;
-        }
-
-        .step-btn.lg-step {
-          width: 44px;
-          height: 44px;
-          font-size: 1.35rem;
-          border-radius: 11px;
-        }
-
-        .time-pill-wrap.lg-pill {
-          height: 44px;
-          border-radius: 11px;
-          border: 1px solid var(--msc-divider);
-          background: var(--msc-bg);
-        }
-
-        .time-display.lg-time {
-          font-size: 1.32rem;
-        }
-
-        .quick-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-        }
-
-        .quick-chip {
-          border: 1px solid var(--msc-divider);
-          background: var(--msc-bg);
-          color: var(--msc-text);
-          border-radius: 8px;
-          padding: 5px 10px;
-          font-size: 0.76rem;
-          font-weight: 600;
-          cursor: pointer;
-          font-family: inherit;
-        }
-
-        .quick-chip:hover {
-          border-color: var(--msc-ui);
-          color: var(--msc-ui);
-        }
-
-        .quick-chip.shabbat-chip:hover {
-          border-color: var(--msc-shabbat);
-          color: var(--msc-shabbat);
-        }
-
-        .slots-list {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .slot-card {
-          border: 1px solid var(--msc-divider);
-          border-radius: 12px;
-          padding: 10px 11px;
-          background: var(--msc-surface);
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-          transition: opacity 0.2s ease, border-color 0.2s ease;
-        }
-
-        .slot-card.is-disabled {
-          opacity: 0.52;
-        }
-
-        .slot-header {
+        .rule-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
         }
 
-        .slot-title {
-          font-size: 0.88rem;
-          font-weight: 600;
-          color: var(--msc-text);
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+        .rule-title-wrap {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
         }
 
-        .slot-switch {
+        .rule-name {
+          font-size: 0.92rem;
+          font-weight: 700;
+          color: var(--msc-text);
+        }
+
+        .meta-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 0.74rem;
+          font-weight: 600;
+          color: var(--msc-subtext);
+          font-variant-numeric: tabular-nums;
+        }
+
+        .meta-pill.is-recurring {
+          color: var(--msc-ui);
+        }
+
+        .meta-pill svg { width: 13px; height: 13px; fill: currentColor; }
+
+        .toggle-switch {
           position: relative;
-          width: 38px;
-          height: 22px;
+          width: 42px;
+          height: 24px;
           border-radius: 999px;
           border: none;
           background: rgba(127, 127, 127, 0.35);
           padding: 2px;
           cursor: pointer;
-          transition: background 0.18s ease;
           flex-shrink: 0;
+          transition: background 0.16s ease;
         }
 
-        .slot-switch[aria-checked="true"] {
+        .toggle-switch[aria-checked="true"] {
           background: var(--msc-ui);
         }
 
-        .slot-switch-thumb {
+        .toggle-thumb {
           display: block;
-          width: 18px;
-          height: 18px;
+          width: 20px;
+          height: 20px;
           border-radius: 50%;
           background: #ffffff;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-          transition: transform 0.18s ease;
+          transition: transform 0.16s ease;
         }
 
-        ha-card[dir="ltr"] .slot-switch[aria-checked="true"] .slot-switch-thumb {
-          transform: translateX(16px);
+        ha-card[dir="ltr"] .toggle-switch[aria-checked="true"] .toggle-thumb {
+          transform: translateX(18px);
         }
 
-        ha-card[dir="rtl"] .slot-switch[aria-checked="true"] .slot-switch-thumb {
-          transform: translateX(-16px);
+        ha-card[dir="rtl"] .toggle-switch[aria-checked="true"] .toggle-thumb {
+          transform: translateX(-18px);
         }
 
-        .endpoints-grid {
+        .entity-groups {
           display: grid;
+          grid-template-columns: 1fr 1fr;
           gap: 8px;
         }
 
-        .endpoints-grid.two-cols {
+        @media (max-width: 460px) {
+          .entity-groups { grid-template-columns: 1fr; }
+        }
+
+        .entity-group {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .group-label {
+          font-size: 0.72rem;
+          font-weight: 700;
+          color: var(--msc-subtext);
+        }
+
+        .chips-wrap {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+
+        .entity-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          border: 1px solid var(--msc-divider);
+          background: var(--msc-bg);
+          color: var(--msc-text);
+          border-radius: 8px;
+          padding: 4px 8px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+        }
+
+        .entity-chip .dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: rgba(127, 127, 127, 0.45);
+        }
+
+        .entity-chip.is-on {
+          border-color: var(--msc-ui);
+          background: var(--msc-ui-soft);
+        }
+
+        .entity-chip.is-on .dot {
+          background: var(--msc-ui);
+        }
+
+        .muted-chip {
+          font-size: 0.74rem;
+          color: var(--msc-subtext);
+        }
+
+        .schedule-grid {
+          display: grid;
           grid-template-columns: 1fr 1fr;
+          gap: 8px;
         }
 
-        .endpoints-grid.one-col {
-          grid-template-columns: 1fr;
+        @media (max-width: 460px) {
+          .schedule-grid { grid-template-columns: 1fr; }
         }
 
-        @media (max-width: 400px) {
-          .endpoints-grid.two-cols {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        .endpoint-box {
+        .time-col {
           background: var(--msc-bg);
           border: 1px solid var(--msc-divider);
           border-radius: 10px;
-          padding: 8px 9px;
+          padding: 8px;
           display: flex;
           flex-direction: column;
           gap: 6px;
         }
 
-        .ep-top {
+        .col-caption {
+          font-size: 0.72rem;
+          font-weight: 700;
+          color: var(--msc-subtext);
+        }
+
+        .day-stepper, .clock-stepper, .hour-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 4px;
         }
 
-        .ep-badge {
-          font-size: 0.7rem;
+        .tiny-btn, .step-btn, .mini-btn {
+          border: 1px solid var(--msc-divider);
+          background: var(--msc-surface);
+          color: var(--msc-text);
+          border-radius: 7px;
+          cursor: pointer;
+          font-family: inherit;
           font-weight: 700;
-          padding: 2px 7px;
-          border-radius: 6px;
-          letter-spacing: 0.02em;
+          user-select: none;
+          touch-action: manipulation;
         }
 
-        .ep-badge-on {
-          color: var(--msc-ui);
-          background: var(--msc-ui-soft);
+        .tiny-btn {
+          width: 26px;
+          height: 26px;
+          font-size: 0.95rem;
         }
 
-        .ep-badge-off {
-          color: var(--msc-subtext);
-          background: rgba(127, 127, 127, 0.12);
-        }
-
-        .ep-computed {
-          font-size: 0.76rem;
+        .day-readout {
+          font-size: 0.84rem;
           font-weight: 700;
-          color: var(--msc-ui);
+        }
+
+        .step-btn {
+          width: 32px;
+          height: 32px;
+          font-size: 1.05rem;
+        }
+
+        .clock-val {
+          font-size: 1.05rem;
+          font-weight: 800;
           font-variant-numeric: tabular-nums;
         }
 
-        .hour-nudges {
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
+        .mini-btn {
+          flex: 1;
+          padding: 3px 6px;
+          font-size: 0.68rem;
+          color: var(--msc-subtext);
         }
 
-        .mini-nudge {
+        .repeat-bar {
+          display: flex;
+          gap: 4px;
+          justify-content: space-between;
+        }
+
+        .day-pill {
+          flex: 1;
           border: 1px solid var(--msc-divider);
-          background: transparent;
+          background: var(--msc-bg);
           color: var(--msc-subtext);
-          border-radius: 5px;
-          font-size: 0.66rem;
-          font-weight: 600;
-          padding: 1px 5px;
+          border-radius: 7px;
+          padding: 5px 2px;
+          font-size: 0.72rem;
+          font-weight: 700;
           cursor: pointer;
           font-family: inherit;
         }
 
-        .mini-nudge:hover {
-          color: var(--msc-ui);
+        .day-pill.active {
+          background: var(--msc-ui);
           border-color: var(--msc-ui);
+          color: #ffffff;
         }
 
-        .picker-controls {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 6px;
-          direction: ltr;
-        }
-
-        .step-btn {
-          width: 30px;
-          height: 30px;
-          border-radius: 8px;
-          border: 1px solid var(--msc-divider);
-          background: var(--msc-surface);
-          color: var(--msc-text);
-          font-size: 1.05rem;
-          font-weight: 700;
-          line-height: 1;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          padding: 0;
-          flex-shrink: 0;
-          user-select: none;
-          -webkit-user-select: none;
-          touch-action: manipulation;
-          transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-        }
-
-        .step-btn:hover {
-          border-color: var(--msc-ui);
-          color: var(--msc-ui);
-          background: var(--msc-ui-soft);
-        }
-
-        .step-btn:active {
-          transform: scale(0.95);
-        }
-
-        ha-card.is-locked .step-btn,
-        ha-card.is-locked .mini-nudge,
-        ha-card.is-locked .native-time-input,
-        ha-card.is-locked .quick-chip {
-          pointer-events: none;
-          opacity: 0.45;
-        }
-
-        .time-pill-wrap {
-          position: relative;
-          flex: 1;
-          min-width: 0;
-          height: 32px;
-          border-radius: 8px;
-          background: var(--msc-surface);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          overflow: hidden;
-        }
-
-        .time-pill-wrap:hover {
-          background: var(--msc-ui-soft);
-        }
-
-        .time-display {
-          font-size: 1.08rem;
-          font-weight: 700;
-          font-variant-numeric: tabular-nums;
-          color: var(--msc-text);
-          pointer-events: none;
-        }
-
-        .native-time-input {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          opacity: 0;
-          cursor: pointer;
-          border: none;
-        }
-
-        .offset-readout {
-          flex: 1;
+        .empty-box {
           text-align: center;
-          font-size: 0.98rem;
-          font-weight: 700;
-          font-variant-numeric: tabular-nums;
-          color: var(--msc-text);
-          direction: inherit;
-        }
-
-        .ep-sub-label {
-          font-size: 0.72rem;
-          color: var(--msc-subtext);
-          text-align: center;
-          line-height: 1.25;
-        }
-
-        .compact-slot-summary {
-          font-size: 0.84rem;
-          font-weight: 600;
-          color: var(--msc-subtext);
-          font-variant-numeric: tabular-nums;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-        }
-
-        .empty-state {
-          text-align: center;
-          font-size: 0.84rem;
-          color: var(--msc-subtext);
-          padding: 16px 8px;
+          padding: 16px 10px;
           border: 1px dashed var(--msc-divider);
           border-radius: 10px;
+          color: var(--msc-subtext);
+          font-size: 0.84rem;
         }
       </style>
 
       <ha-card dir="${isRtl ? 'rtl' : 'ltr'}">
-        <div class="card-header">
-          <div class="title-group">
-            <button type="button" class="title-btn" id="card-title"></button>
-            <span class="saving-badge" id="saving-badge">${escapeHtml(t(lang, 'saving'))}</span>
-          </div>
-          <div class="header-right">
-            <span class="shabbat-pill" id="shabbat-pill" style="display:none;">
-              ${ICONS.candle}
-              <span id="shabbat-pill-text"></span>
-            </span>
-            <button type="button" class="target-power-btn" id="target-power-btn" style="display:none;" aria-label="Toggle">
-              ${ICONS.power}
-            </button>
-          </div>
+        <div class="top-bar">
+          <h2 class="card-title" id="card-title"></h2>
+          <span class="status-pill" id="status-pill" style="display:none;">
+            ${ICONS.candle}
+            <span id="status-pill-text"></span>
+          </span>
         </div>
 
-        <div class="shabbat-times-bar" id="shabbat-times-bar">
-          <span class="shabbat-time-item" id="shabbat-in-item"></span>
-          <span class="shabbat-time-item" id="shabbat-out-item"></span>
+        <div class="segmented">
+          <button type="button" class="seg-btn ${this._activeTab === 'shabbat' ? 'active' : ''}" data-tab="shabbat">
+            ${escapeHtml(t(lang, 'tabShabbat'))}
+          </button>
+          <button type="button" class="seg-btn ${this._activeTab === 'manual' ? 'active' : ''}" data-tab="manual">
+            ${escapeHtml(t(lang, 'tabManual'))}
+          </button>
         </div>
 
-        <div class="lock-banner" id="lock-banner">
+        <div class="times-strip" id="times-strip">
+          <span id="in-time-label"></span>
+          <span id="out-time-label"></span>
+        </div>
+
+        <div class="lock-banner">
           ${ICONS.lock}
           <span>${escapeHtml(t(lang, 'lockedNotice'))}</span>
         </div>
 
-        ${primaryHtml}
-
-        <div class="slots-list" id="slots-list">
-          ${slotsHtml}
+        <div class="rules-stack">
+          ${bodyHtml}
         </div>
       </ha-card>
     `;
@@ -1495,308 +1344,112 @@ class ModernScheduleCard extends HTMLElement {
   _bindEvents() {
     const root = this.shadowRoot;
 
-    const titleBtn = root.getElementById('card-title');
-    if (titleBtn) {
-      titleBtn.addEventListener('click', () => {
-        const target = this._config.primary_entity || this._config.entity || this._config.issur_melacha_entity;
-        if (target) this._openMoreInfo(target);
-      });
-    }
-
-    const shabbatPill = root.getElementById('shabbat-pill');
-    if (shabbatPill) {
-      shabbatPill.style.cursor = 'pointer';
-      shabbatPill.addEventListener('click', () => {
-        if (this._config.issur_melacha_entity) {
-          this._openMoreInfo(this._config.issur_melacha_entity);
-        }
-      });
-    }
-
-    const powerBtn = root.getElementById('target-power-btn');
-    if (powerBtn) {
-      powerBtn.addEventListener('click', () => {
-        if (this._config.entity) {
-          this._toggleEntity(this._config.entity, true);
-        }
-      });
-    }
-
-    root.querySelectorAll('.slot-switch').forEach((btn) => {
+    root.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.slot);
-        const slot = this._config.slots[idx];
-        if (slot?.enable_entity) {
-          this._toggleEntity(slot.enable_entity, true);
+        const nextTab = btn.dataset.tab;
+        if (nextTab && nextTab !== this._activeTab) {
+          this._activeTab = nextTab;
+          triggerHaptic(this, this._config.haptic, 'selection');
+          this._renderStructure();
+          this._updateState();
         }
+      });
+    });
+
+    root.querySelectorAll('.toggle-switch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        this._toggleRuleEnabled(sw.dataset.kind, Number(sw.dataset.idx));
+      });
+    });
+
+    root.querySelectorAll('.entity-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        this._toggleEntityState(chip.dataset.entity);
+      });
+    });
+
+    root.querySelectorAll('.day-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        this._toggleRepeatDay(Number(pill.dataset.rule), Number(pill.dataset.day));
       });
     });
 
     const step = this._config.step_minutes || 5;
     const hStep = (this._config.hour_step || 1) * 60;
 
-    root.querySelectorAll('.step-btn, .mini-nudge').forEach((btn) => {
-      const action = btn.dataset.action;
-      const runAction = () => {
-        if (action === 'primary-min-dec') {
-          this._adjustFixedTime(this._config.primary_entity, -step);
-          return;
-        }
-        if (action === 'primary-min-inc') {
-          this._adjustFixedTime(this._config.primary_entity, step);
-          return;
-        }
-        const idx = Number(btn.dataset.slot);
-        const side = btn.dataset.side;
-        const slot = this._config.slots[idx];
-        if (!slot) return;
+    root.querySelectorAll('[data-maction]').forEach((btn) => {
+      const maction = btn.dataset.maction;
+      const rIdx = Number(btn.dataset.rule);
+      const field = btn.dataset.field;
 
-        if (action === 'min-dec' || action === 'min-inc' || action === 'hour-dec' || action === 'hour-inc') {
-          const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-          let delta = 0;
-          if (action === 'min-dec') delta = -step;
-          if (action === 'min-inc') delta = step;
-          if (action === 'hour-dec') delta = -hStep;
-          if (action === 'hour-inc') delta = hStep;
-          this._adjustFixedTime(entityId, delta);
-        } else if (action === 'offset-dec' || action === 'offset-inc') {
-          const entityId = side === 'start' ? slot.start_offset_entity : slot.end_offset_entity;
-          const delta = action === 'offset-dec' ? -step : step;
-          this._adjustOffsetMinutes(entityId, delta);
-        }
+      const exec = () => {
+        if (maction === 'day-prev') this._cycleDay(rIdx, field, -1);
+        else if (maction === 'day-next') this._cycleDay(rIdx, field, 1);
+        else if (maction === 'min-dec') this._adjustManualTime(rIdx, field, -step);
+        else if (maction === 'min-inc') this._adjustManualTime(rIdx, field, step);
+        else if (maction === 'hour-dec') this._adjustManualTime(rIdx, field, -hStep);
+        else if (maction === 'hour-inc') this._adjustManualTime(rIdx, field, hStep);
       };
 
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        this._startHoldRepeat(runAction);
-      });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach((evtName) => {
-        btn.addEventListener(evtName, () => this._stopHoldRepeat());
-      });
+      if (maction === 'day-prev' || maction === 'day-next') {
+        btn.addEventListener('click', exec);
+      } else {
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          this._startHoldRepeat(exec);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+          btn.addEventListener(ev, () => this._stopHoldRepeat());
+        });
+      }
     });
-
-    root.querySelectorAll('.quick-chip[data-action]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const act = chip.dataset.action;
-        if (act === 'primary-hour-dec') this._adjustFixedTime(this._config.primary_entity, -hStep);
-        if (act === 'primary-hour-inc') this._adjustFixedTime(this._config.primary_entity, hStep);
-      });
-    });
-
-    root.querySelectorAll('.quick-chip[data-quick]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        this._setQuickPreset(this._config.primary_entity, chip.dataset.quick);
-      });
-    });
-
-    const primaryInput = root.getElementById('primary-native-time');
-    if (primaryInput) {
-      primaryInput.addEventListener('change', (e) => {
-        this._setExactFixedTime(this._config.primary_entity, e.target.value);
-      });
-    }
-
-    root.querySelectorAll('.native-time-input').forEach((input) => {
-      if (input.id === 'primary-native-time') return;
-      input.addEventListener('change', (e) => {
-        const idx = Number(input.dataset.slot);
-        const side = input.dataset.side;
-        const slot = this._config.slots[idx];
-        if (!slot) return;
-        const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-        this._setExactFixedTime(entityId, e.target.value);
-      });
-    });
-  }
-
-  _resolveOffsetDisplay(slot, side, shabbatTimes, lang) {
-    const entityId = side === 'start' ? slot.start_offset_entity : slot.end_offset_entity;
-    const refKey = side === 'start' ? slot.start_offset_ref : slot.end_offset_ref;
-    const refMeta = OFFSET_REF_OPTIONS.find((r) => r.key === refKey) || OFFSET_REF_OPTIONS[0];
-    const stateObj = entityId ? this._hass?.states?.[entityId] : null;
-    const rawVal = this._pendingValues.has(entityId)
-      ? Number(this._pendingValues.get(entityId))
-      : Number(stateObj?.state);
-    const minutes = Number.isFinite(rawVal) ? Math.round(rawVal) : 0;
-
-    const baseTime = refMeta.base === 'in' ? shabbatTimes.inTime : shabbatTimes.outTime;
-    const computed = baseTime ? shiftMinutes(baseTime, refMeta.sign * minutes) : null;
-
-    return {
-      minutes,
-      valueText: `${minutes} ${t(lang, 'minShort')}`,
-      refText: t(lang, refMeta.shortKey),
-      computedText: computed ? formatTimeHM(computed.hour, computed.minute) : '',
-    };
   }
 
   _updateState() {
     if (!this._config || !this._hass || !this._rendered) return;
     const root = this.shadowRoot;
-    const card = root.querySelector('ha-card');
     const lang = this._getLang();
+    const card = root.querySelector('ha-card');
 
-    const targetObj = this._config.entity ? this._hass.states[this._config.entity] : null;
-    const primaryObj = this._config.primary_entity ? this._hass.states[this._config.primary_entity] : null;
     const titleEl = root.getElementById('card-title');
     if (titleEl) {
-      titleEl.textContent =
-        this._config.name ||
-        primaryObj?.attributes?.friendly_name ||
-        targetObj?.attributes?.friendly_name ||
-        t(lang, 'edOptionalName');
+      titleEl.textContent = this._config.name || t(lang, 'edOptionalName');
     }
 
     const isIssur = this._isIssurMelachaActive();
     const isLocked = this._isLocked();
     if (card) {
-      card.classList.toggle('is-issur', isIssur);
       card.classList.toggle('is-locked', isLocked);
     }
 
-    const shabbatPill = root.getElementById('shabbat-pill');
-    const shabbatPillText = root.getElementById('shabbat-pill-text');
-    if (shabbatPill && shabbatPillText) {
+    const pill = root.getElementById('status-pill');
+    const pillText = root.getElementById('status-pill-text');
+    if (pill && pillText) {
       if (this._config.issur_melacha_entity && this._hass.states[this._config.issur_melacha_entity]) {
-        shabbatPill.style.display = 'inline-flex';
-        shabbatPillText.textContent = isIssur ? t(lang, 'issurActive') : t(lang, 'chol');
+        pill.style.display = 'inline-flex';
+        pill.classList.toggle('is-active', isIssur);
+        pillText.textContent = isIssur ? t(lang, 'issurActive') : t(lang, 'chol');
       } else {
-        shabbatPill.style.display = 'none';
+        pill.style.display = 'none';
       }
     }
 
-    const powerBtn = root.getElementById('target-power-btn');
-    if (powerBtn) {
-      if (targetObj) {
-        powerBtn.style.display = 'inline-flex';
-        const isTargetOn = targetObj.state === 'on' || targetObj.state === 'heat' || targetObj.state === 'electric';
-        powerBtn.classList.toggle('is-on', isTargetOn);
-        powerBtn.title = isTargetOn ? t(lang, 'turnOff') : t(lang, 'turnOn');
-      } else {
-        powerBtn.style.display = 'none';
-      }
-    }
-
-    const shabbatTimes = this._getShabbatTimes();
-    const timesBar = root.getElementById('shabbat-times-bar');
-    const inItem = root.getElementById('shabbat-in-item');
-    const outItem = root.getElementById('shabbat-out-item');
-    if (timesBar && inItem && outItem) {
-      const showBar =
-        this._config.show_shabbat_times && (shabbatTimes.inTime || shabbatTimes.outTime);
-      timesBar.classList.toggle('visible', Boolean(showBar));
-      if (showBar) {
-        inItem.innerHTML = shabbatTimes.inTime
-          ? `${escapeHtml(t(lang, 'shabbatIn'))}: <strong>${formatTimeHM(shabbatTimes.inTime.hour, shabbatTimes.inTime.minute)}</strong>`
+    const boundaries = this._getBoundaryTimes();
+    const strip = root.getElementById('times-strip');
+    const inLbl = root.getElementById('in-time-label');
+    const outLbl = root.getElementById('out-time-label');
+    if (strip && inLbl && outLbl) {
+      const show = this._config.show_shabbat_times && (boundaries.inTime || boundaries.outTime);
+      strip.classList.toggle('visible', Boolean(show));
+      if (show) {
+        inLbl.innerHTML = boundaries.inTime
+          ? `${escapeHtml(t(lang, 'shabbatIn'))}: <strong>${formatHM(boundaries.inTime.hour, boundaries.inTime.minute)}</strong>`
           : '';
-        outItem.innerHTML = shabbatTimes.outTime
-          ? `${escapeHtml(t(lang, 'shabbatOut'))}: <strong>${formatTimeHM(shabbatTimes.outTime.hour, shabbatTimes.outTime.minute)}</strong>`
+        outLbl.innerHTML = boundaries.outTime
+          ? `${escapeHtml(t(lang, 'shabbatOut'))}: <strong>${formatHM(boundaries.outTime.hour, boundaries.outTime.minute)}</strong>`
           : '';
       }
     }
-
-    if (this._config.primary_entity) {
-      const cur = this._getCurrentFixedTime(this._config.primary_entity);
-      const hm = formatTimeHM(cur.hour, cur.minute);
-      const pLabel = root.getElementById('primary-entity-label');
-      if (pLabel) {
-        const baseName = primaryObj?.attributes?.friendly_name || this._config.primary_entity;
-        pLabel.textContent = cur.hasDate && cur.date
-          ? `${baseName} · ${formatDateShort(cur.date, lang)}`
-          : baseName;
-      }
-      const pTime = root.getElementById('primary-time-display');
-      if (pTime) pTime.textContent = hm;
-      const pInput = root.getElementById('primary-native-time');
-      if (pInput && document.activeElement !== pInput) {
-        pInput.value = hm;
-      }
-      const pRel = root.getElementById('primary-rel-text');
-      if (pRel) {
-        const relTxt = this._formatRelativeToNow(cur.hasDate ? cur.date : null, cur.hour, cur.minute, lang);
-        pRel.textContent = relTxt;
-        pRel.classList.toggle('is-past', relTxt === t(lang, 'pastLabel'));
-      }
-    }
-
-    this._config.slots.forEach((slot, idx) => {
-      const slotCard = root.querySelector(`.slot-card[data-slot="${idx}"]`);
-      const enableObj = slot.enable_entity ? this._hass.states[slot.enable_entity] : null;
-      const isSlotEnabled = !enableObj || enableObj.state === 'on';
-
-      if (slotCard) {
-        slotCard.classList.toggle('is-disabled', !isSlotEnabled);
-      }
-
-      const swBtn = root.getElementById(`slot-sw-${idx}`);
-      if (swBtn) {
-        swBtn.setAttribute('aria-checked', isSlotEnabled ? 'true' : 'false');
-      }
-
-      const describeSide = (side) => {
-        const mode = side === 'start' ? slot.start_mode : slot.end_mode;
-        if (mode === 'offset') {
-          const info = this._resolveOffsetDisplay(slot, side, shabbatTimes, lang);
-          return info.computedText
-            ? `${info.computedText} (${info.valueText} ${info.refText})`
-            : `${info.valueText} ${info.refText}`;
-        }
-        const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-        if (!entityId) return '--:--';
-        if (this._pendingValues.has(entityId)) {
-          const pv = this._pendingValues.get(entityId);
-          return formatTimeHM(pv.hour, pv.minute);
-        }
-        const parsed = parseDateTimeState(this._hass.states[entityId]);
-        return parsed ? formatTimeHM(parsed.hour, parsed.minute) : '--:--';
-      };
-
-      if (this._config.compact) {
-        const compactEl = root.getElementById(`slot-compact-${idx}`);
-        if (compactEl) {
-          const hasStart = slot.start_mode === 'offset' ? Boolean(slot.start_offset_entity) : Boolean(slot.start_entity);
-          const hasEnd = slot.end_mode === 'offset' ? Boolean(slot.end_offset_entity) : Boolean(slot.end_entity);
-          const sTxt = hasStart ? `${t(lang, 'onLabel')}: ${describeSide('start')}` : '';
-          const eTxt = hasEnd ? `${t(lang, 'offLabel')}: ${describeSide('end')}` : '';
-          compactEl.textContent = [sTxt, eTxt].filter(Boolean).join('  •  ');
-        }
-        return;
-      }
-
-      ['start', 'end'].forEach((side) => {
-        const mode = side === 'start' ? slot.start_mode : slot.end_mode;
-        const valEl = root.getElementById(`ep-val-${idx}-${side}`);
-        if (!valEl) return;
-
-        if (mode === 'offset') {
-          const info = this._resolveOffsetDisplay(slot, side, shabbatTimes, lang);
-          valEl.textContent = info.valueText;
-          const refEl = root.getElementById(`ep-ref-${idx}-${side}`);
-          if (refEl) refEl.textContent = info.refText;
-          const compEl = root.getElementById(`ep-comp-${idx}-${side}`);
-          if (compEl) compEl.textContent = info.computedText;
-        } else {
-          const entityId = side === 'start' ? slot.start_entity : slot.end_entity;
-          let parsed = entityId ? parseDateTimeState(this._hass.states[entityId]) : null;
-          if (entityId && this._pendingValues.has(entityId)) {
-            const pv = this._pendingValues.get(entityId);
-            parsed = { date: pv.date, hour: pv.hour, minute: pv.minute, hasDate: pv.hasDate };
-          }
-          const hm = parsed ? formatTimeHM(parsed.hour, parsed.minute) : '--:--';
-          valEl.textContent = hm;
-          const inputEl = root.querySelector(`.native-time-input[data-slot="${idx}"][data-side="${side}"]`);
-          if (inputEl && parsed && document.activeElement !== inputEl) {
-            inputEl.value = hm;
-          }
-          const relEl = root.getElementById(`ep-rel-${idx}-${side}`);
-          if (relEl) {
-            relEl.textContent = parsed
-              ? this._formatRelativeToNow(parsed.hasDate ? parsed.date : null, parsed.hour, parsed.minute, lang)
-              : '';
-          }
-        }
-      });
-    });
   }
 }
 
@@ -1806,6 +1459,7 @@ class ModernScheduleCardEditor extends HTMLElement {
     this.attachShadow({ mode: 'open' });
     this._config = null;
     this._hass = null;
+    this._dragKind = null;
     this._dragIdx = null;
   }
 
@@ -1813,23 +1467,33 @@ class ModernScheduleCardEditor extends HTMLElement {
     this._config = {
       name: config?.name || '',
       language: config?.language || 'auto',
-      primary_entity: config?.primary_entity || '',
-      entity: config?.entity || '',
+      default_tab: config?.default_tab === 'manual' ? 'manual' : 'shabbat',
       issur_melacha_entity: config?.issur_melacha_entity || '',
-      shabbat_start_entity: config?.shabbat_start_entity || '',
-      shabbat_end_entity: config?.shabbat_end_entity || '',
+      shabbat_in_entity: config?.shabbat_in_entity || '',
+      shabbat_out_entity: config?.shabbat_out_entity || '',
+      chag_in_entity: config?.chag_in_entity || '',
+      chag_out_entity: config?.chag_out_entity || '',
+      default_before_in_minutes: Number.isFinite(Number(config?.default_before_in_minutes))
+        ? Number(config.default_before_in_minutes)
+        : 20,
+      default_after_out_minutes: Number.isFinite(Number(config?.default_after_out_minutes))
+        ? Number(config.default_after_out_minutes)
+        : 20,
+      before_in_offset_entity: config?.before_in_offset_entity || '',
+      after_out_offset_entity: config?.after_out_offset_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
       hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
-      commit_delay: clamp(Number(config?.commit_delay ?? 600), 0, 5000),
+      commit_delay: clamp(Number(config?.commit_delay ?? 400), 0, 5000),
       show_relative: config?.show_relative !== false,
-      quick_buttons: config?.quick_buttons !== false,
-      lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       show_shabbat_times: config?.show_shabbat_times !== false,
-      compact: Boolean(config?.compact),
+      lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       haptic: config?.haptic !== false,
       rtl: config?.rtl !== undefined ? config.rtl : 'auto',
-      slots: Array.isArray(config?.slots)
-        ? config.slots.map((s, idx) => normalizeSlot(s, idx))
+      shabbat_rules: Array.isArray(config?.shabbat_rules)
+        ? config.shabbat_rules.map((r, i) => normalizeShabbatRule(r, i))
+        : [],
+      manual_rules: Array.isArray(config?.manual_rules)
+        ? config.manual_rules.map((r, i) => normalizeManualRule(r, i))
         : [],
     };
     this._render();
@@ -1856,13 +1520,13 @@ class ModernScheduleCardEditor extends HTMLElement {
     return (document.documentElement.dir || document.body.dir || '') === 'rtl';
   }
 
-  _emitConfig(newConfig) {
-    this._config = newConfig;
-    fireEvent(this, 'config-changed', { config: newConfig });
+  _emit(next) {
+    this._config = next;
+    fireEvent(this, 'config-changed', { config: next });
   }
 
-  _entitiesByDomains(domains) {
-    if (!this._hass || !this._hass.states) return [];
+  _allEntitiesByDomains(domains) {
+    if (!this._hass?.states) return [];
     return Object.keys(this._hass.states)
       .filter((id) => domains.includes(id.split('.')[0]))
       .sort()
@@ -1872,96 +1536,140 @@ class ModernScheduleCardEditor extends HTMLElement {
       }));
   }
 
-  _renderEntitySelect(idAttr, domains, selectedValue, noneLabel, extraAttrs = '') {
-    const list = this._entitiesByDomains(domains);
-    const hasSelected = selectedValue && list.some((e) => e.id === selectedValue);
-    const options = [
+  _selectSingle(domains, selected, noneLabel, attrs = '') {
+    const list = this._allEntitiesByDomains(domains);
+    const has = selected && list.some((x) => x.id === selected);
+    const opts = [
       `<option value="">${escapeHtml(noneLabel)}</option>`,
       ...list.map(
-        (e) =>
-          `<option value="${escapeHtml(e.id)}" ${e.id === selectedValue ? 'selected' : ''}>${escapeHtml(e.name)} (${escapeHtml(e.id)})</option>`
+        (x) => `<option value="${escapeHtml(x.id)}" ${x.id === selected ? 'selected' : ''}>${escapeHtml(x.name)} (${escapeHtml(x.id)})</option>`
       ),
     ];
-    if (selectedValue && !hasSelected) {
-      options.splice(
-        1,
-        0,
-        `<option value="${escapeHtml(selectedValue)}" selected>${escapeHtml(selectedValue)}</option>`
-      );
+    if (selected && !has) {
+      opts.splice(1, 0, `<option value="${escapeHtml(selected)}" selected>${escapeHtml(selected)}</option>`);
     }
-    return `<select ${idAttr ? `id="${idAttr}"` : ''} ${extraAttrs}>${options.join('')}</select>`;
+    return `<select ${attrs}>${opts.join('')}</select>`;
+  }
+
+  _multiEntitiesBox(domains, selectedList = [], idx, kind, field) {
+    const controllable = this._allEntitiesByDomains(domains);
+    const selectedSet = new Set(selectedList);
+
+    const chips = controllable
+      .map((item) => {
+        const checked = selectedSet.has(item.id);
+        return `
+          <label class="multi-item">
+            <input type="checkbox" class="multi-check" data-kind="${kind}" data-idx="${idx}" data-field="${field}" value="${escapeHtml(item.id)}" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(item.name)}</span>
+          </label>
+        `;
+      })
+      .join('');
+
+    return `<div class="multi-box">${chips || `<span class="muted">${escapeHtml(this._allEntitiesByDomains(domains).length ? '' : 'No entities')}</span>`}</div>`;
   }
 
   _render() {
     if (!this._config) return;
     const lang = this._getLang();
     const isRtl = this._isRtl();
+    const deviceDomains = ['switch', 'water_heater', 'light', 'input_boolean', 'climate', 'fan'];
 
-    const langOptionsHtml = LANGUAGE_OPTIONS.map((opt) => {
-      const label = opt.code === 'auto' ? t(lang, 'edAuto') : opt.label;
-      return `<option value="${opt.code}" ${this._config.language === opt.code ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-    }).join('');
+    const shabbatEditors = this._config.shabbat_rules
+      .map((r, idx) => `
+        <div class="box" data-kind="shabbat" data-idx="${idx}" draggable="true">
+          <div class="box-head">
+            <span class="grip">${ICONS.grip}</span>
+            <input type="text" class="r-field" data-kind="shabbat" data-idx="${idx}" data-field="name" value="${escapeHtml(r.name)}" placeholder="${escapeHtml(t(lang, 'edRuleName'))}" />
+            <button type="button" class="del-btn" data-del-kind="shabbat" data-del-idx="${idx}">${escapeHtml(t(lang, 'edRemove'))}</button>
+          </div>
 
-    const slotsHtml = this._config.slots
-      .map((slot, idx) => {
-        const renderSideEditor = (side) => {
-          const isStart = side === 'start';
-          const mode = isStart ? slot.start_mode : slot.end_mode;
-          const timeEntity = isStart ? slot.start_entity : slot.end_entity;
-          const offsetEntity = isStart ? slot.start_offset_entity : slot.end_offset_entity;
-          const offsetRef = isStart ? slot.start_offset_ref : slot.end_offset_ref;
-
-          const refOptions = OFFSET_REF_OPTIONS.map(
-            (r) =>
-              `<option value="${r.key}" ${offsetRef === r.key ? 'selected' : ''}>${escapeHtml(t(lang, r.labelKey))}</option>`
-          ).join('');
-
-          return `
-            <div class="sub-box">
-              <div class="sub-title">${escapeHtml(t(lang, isStart ? 'edStartSection' : 'edEndSection'))}</div>
-              <div class="field">
-                <select class="slot-field" data-idx="${idx}" data-key="${side}_mode">
-                  <option value="fixed" ${mode === 'fixed' ? 'selected' : ''}>${escapeHtml(t(lang, 'edModeFixed'))}</option>
-                  <option value="offset" ${mode === 'offset' ? 'selected' : ''}>${escapeHtml(t(lang, 'edModeOffset'))}</option>
-                </select>
-              </div>
-              ${
-                mode === 'offset'
-                  ? `
-                    <div class="field">
-                      <label>${escapeHtml(t(lang, 'edOffsetEntity'))}</label>
-                      ${this._renderEntitySelect('', ['number', 'input_number'], offsetEntity, t(lang, 'edNone'), `class="slot-field" data-idx="${idx}" data-key="${side}_offset_entity"`)}
-                    </div>
-                    <div class="field">
-                      <label>${escapeHtml(t(lang, 'edOffsetRef'))}</label>
-                      <select class="slot-field" data-idx="${idx}" data-key="${side}_offset_ref">${refOptions}</select>
-                    </div>
-                  `
-                  : `
-                    <div class="field">
-                      <label>${escapeHtml(t(lang, 'edTimeEntity'))}</label>
-                      ${this._renderEntitySelect('', ['input_datetime', 'time', 'datetime'], timeEntity, t(lang, 'edNone'), `class="slot-field" data-idx="${idx}" data-key="${side}_entity"`)}
-                    </div>
-                  `
-              }
-            </div>
-          `;
-        };
-
-        return `
-          <div class="slot-editor-card" data-idx="${idx}" draggable="true">
-            <div class="slot-editor-head">
-              <span class="drag-handle" title="${escapeHtml(t(lang, 'edDragReorder'))}">${ICONS.grip}</span>
-              <input type="text" class="slot-field slot-name-input" data-idx="${idx}" data-key="name" value="${escapeHtml(slot.name)}" placeholder="${escapeHtml(t(lang, 'edSlotName'))}" />
-              <button type="button" class="remove-btn" data-remove="${idx}">${escapeHtml(t(lang, 'edRemove'))}</button>
+          <div class="row-3">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edWhenPhase'))}</label>
+              <select class="r-field" data-kind="shabbat" data-idx="${idx}" data-field="phase">
+                <option value="before_in" ${r.phase === 'before_in' ? 'selected' : ''}>${escapeHtml(t(lang, 'edPhaseBeforeIn'))}</option>
+                <option value="after_out" ${r.phase === 'after_out' ? 'selected' : ''}>${escapeHtml(t(lang, 'edPhaseAfterOut'))}</option>
+              </select>
             </div>
             <div class="field">
-              <label>${escapeHtml(t(lang, 'edSlotEnableEntity'))}</label>
-              ${this._renderEntitySelect('', ['input_boolean', 'switch', 'automation'], slot.enable_entity, t(lang, 'edNone'), `class="slot-field" data-idx="${idx}" data-key="enable_entity"`)}
+              <label>${escapeHtml(t(lang, 'edStepMinutes'))}</label>
+              <input type="number" class="r-field" data-kind="shabbat" data-idx="${idx}" data-field="offset_minutes" value="${r.offset_minutes}" />
             </div>
-            <div class="two-sub-cols">
-              ${renderSideEditor('start')}
-              ${renderSideEditor('end')}
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edRuleEnableEntity'))}</label>
+              ${this._selectSingle(['input_boolean', 'switch', 'automation'], r.enable_entity, t(lang, 'edNone'), `class="r-field" data-kind="shabbat" data-idx="${idx}" data-field="enable_entity"`)}
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edOnEntities'))}</label>
+              ${this._multiEntitiesBox(deviceDomains, r.on_entities, idx, 'shabbat', 'on_entities')}
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edOffEntities'))}</label>
+              ${this._multiEntitiesBox(deviceDomains, r.off_entities, idx, 'shabbat', 'off_entities')}
+            </div>
+          </div>
+        </div>
+      `)
+      .join('');
+
+    const manualEditors = this._config.manual_rules
+      .map((r, idx) => {
+        const dayOpts = WEEKDAYS.map(
+          (w) => `<option value="${w.idx}" ${Number(r.on_day) === w.idx ? 'selected' : ''}>${escapeHtml(w[lang] || w.en)}</option>`
+        ).join('');
+        const offDayOpts = WEEKDAYS.map(
+          (w) => `<option value="${w.idx}" ${Number(r.off_day) === w.idx ? 'selected' : ''}>${escapeHtml(w[lang] || w.en)}</option>`
+        ).join('');
+
+        return `
+          <div class="box" data-kind="manual" data-idx="${idx}" draggable="true">
+            <div class="box-head">
+              <span class="grip">${ICONS.grip}</span>
+              <input type="text" class="r-field" data-kind="manual" data-idx="${idx}" data-field="name" value="${escapeHtml(r.name)}" placeholder="${escapeHtml(t(lang, 'edRuleName'))}" />
+              <button type="button" class="del-btn" data-del-kind="manual" data-del-idx="${idx}">${escapeHtml(t(lang, 'edRemove'))}</button>
+            </div>
+
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edRuleEnableEntity'))}</label>
+              ${this._selectSingle(['input_boolean', 'switch', 'automation'], r.enable_entity, t(lang, 'edNone'), `class="r-field" data-kind="manual" data-idx="${idx}" data-field="enable_entity"`)}
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOnDay'))}</label>
+                <select class="r-field" data-kind="manual" data-idx="${idx}" data-field="on_day">${dayOpts}</select>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOnTime'))}</label>
+                <input type="time" class="r-field" data-kind="manual" data-idx="${idx}" data-field="on_time" value="${escapeHtml(r.on_time)}" />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOffDay'))}</label>
+                <select class="r-field" data-kind="manual" data-idx="${idx}" data-field="off_day">${offDayOpts}</select>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOffTime'))}</label>
+                <input type="time" class="r-field" data-kind="manual" data-idx="${idx}" data-field="off_time" value="${escapeHtml(r.off_time)}" />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOnEntities'))}</label>
+                ${this._multiEntitiesBox(deviceDomains, r.on_entities, idx, 'manual', 'on_entities')}
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t(lang, 'edOffEntities'))}</label>
+                ${this._multiEntitiesBox(deviceDomains, r.off_entities, idx, 'manual', 'off_entities')}
+              </div>
             </div>
           </div>
         `;
@@ -1970,340 +1678,258 @@ class ModernScheduleCardEditor extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-          font-family: var(--paper-font-body1_-_font-family, inherit);
-          color: var(--primary-text-color, #1f2937);
-        }
-
-        .editor-root {
-          display: flex;
-          flex-direction: column;
-          gap: 14px;
-          padding: 4px 0;
-        }
-
-        .section {
-          border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
-          border-radius: 12px;
-          padding: 12px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          background: var(--card-background-color, transparent);
-        }
-
-        .section-title {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: var(--primary-color, #0284c7);
-        }
-
-        .field {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .field label {
-          font-size: 0.78rem;
-          font-weight: 600;
-          color: var(--secondary-text-color, #6b7280);
-        }
-
-        input[type="text"],
-        input[type="number"],
-        select {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 8px 10px;
-          border-radius: 8px;
-          border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.35));
-          background: var(--ha-card-background, var(--card-background-color, #ffffff));
-          color: var(--primary-text-color, #1f2937);
-          font-size: 0.86rem;
-          font-family: inherit;
-        }
-
-        .row-2, .row-3 {
-          display: grid;
-          gap: 10px;
-        }
-
+        :host { display: block; font-family: inherit; color: var(--primary-text-color, #1f2937); }
+        .wrap { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+        .sec { border: 1px solid var(--divider-color, rgba(128,128,128,0.25)); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .sec-title { font-size: 0.86rem; font-weight: 700; color: var(--primary-color, #0284c7); }
+        .row-2, .row-3 { display: grid; gap: 10px; }
         .row-2 { grid-template-columns: 1fr 1fr; }
         .row-3 { grid-template-columns: repeat(3, 1fr); }
-
-        .check-row {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 0.84rem;
-          cursor: pointer;
+        @media (max-width: 540px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field label { font-size: 0.76rem; font-weight: 600; color: var(--secondary-text-color, #6b7280); }
+        input[type="text"], input[type="number"], input[type="time"], select {
+          width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 8px;
+          border: 1px solid var(--divider-color, rgba(128,128,128,0.35));
+          background: var(--ha-card-background, var(--card-background-color, #fff));
+          color: var(--primary-text-color, #1f2937); font-family: inherit; font-size: 0.84rem;
         }
-
-        .check-row input {
-          width: 16px;
-          height: 16px;
-          accent-color: var(--primary-color, #0284c7);
-        }
-
-        .slot-editor-card {
-          border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.3));
-          border-radius: 10px;
-          padding: 10px;
-          background: rgba(127, 127, 127, 0.04);
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-
-        .slot-editor-head {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .drag-handle {
-          cursor: grab;
-          color: var(--secondary-text-color, #6b7280);
-          display: inline-flex;
-          align-items: center;
-        }
-
-        .drag-handle svg { width: 18px; height: 18px; fill: currentColor; }
-
-        .slot-name-input { flex: 1; font-weight: 600; }
-
-        .remove-btn {
-          border: 1px solid rgba(239, 68, 68, 0.4);
-          background: rgba(239, 68, 68, 0.08);
-          color: #dc2626;
-          border-radius: 8px;
-          padding: 6px 10px;
-          font-size: 0.78rem;
-          font-weight: 600;
-          cursor: pointer;
-          font-family: inherit;
-        }
-
-        .two-sub-cols {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-        }
-
-        @media (max-width: 520px) {
-          .row-2, .row-3, .two-sub-cols { grid-template-columns: 1fr; }
-        }
-
-        .sub-box {
-          border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.22));
-          border-radius: 8px;
-          padding: 8px;
-          background: var(--ha-card-background, var(--card-background-color, #ffffff));
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
-        .sub-title {
-          font-size: 0.76rem;
-          font-weight: 700;
-          color: var(--primary-text-color, #1f2937);
-        }
-
-        .add-slot-btn {
-          align-self: flex-start;
-          border: 1px solid var(--primary-color, #0284c7);
-          background: color-mix(in srgb, var(--primary-color, #0284c7) 10%, transparent);
-          color: var(--primary-color, #0284c7);
-          border-radius: 9px;
-          padding: 8px 14px;
-          font-size: 0.84rem;
-          font-weight: 700;
-          cursor: pointer;
-          font-family: inherit;
-        }
+        .box { border: 1px solid var(--divider-color, rgba(128,128,128,0.3)); border-radius: 10px; padding: 10px; background: rgba(127,127,127,0.04); display: flex; flex-direction: column; gap: 8px; }
+        .box-head { display: flex; align-items: center; gap: 8px; }
+        .grip { cursor: grab; display: inline-flex; color: var(--secondary-text-color); }
+        .grip svg { width: 18px; height: 18px; fill: currentColor; }
+        .del-btn { border: 1px solid rgba(239,68,68,0.4); background: rgba(239,68,68,0.08); color: #dc2626; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .add-btn { align-self: flex-start; border: 1px solid var(--primary-color, #0284c7); background: color-mix(in srgb, var(--primary-color, #0284c7) 10%, transparent); color: var(--primary-color, #0284c7); border-radius: 9px; padding: 7px 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .chk { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; cursor: pointer; }
+        .multi-box { max-height: 130px; overflow-y: auto; border: 1px solid var(--divider-color, rgba(128,128,128,0.3)); border-radius: 8px; padding: 6px 8px; background: var(--ha-card-background, var(--card-background-color, #fff)); display: flex; flex-direction: column; gap: 4px; }
+        .multi-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; cursor: pointer; }
+        .multi-item input { width: auto; }
       </style>
 
-      <div class="editor-root" dir="${isRtl ? 'rtl' : 'ltr'}">
-        <div class="section">
-          <div class="section-title">${escapeHtml(t(lang, 'edGeneral'))}</div>
-
+      <div class="wrap" dir="${isRtl ? 'rtl' : 'ltr'}">
+        <div class="sec">
+          <div class="sec-title">${escapeHtml(t(lang, 'edGeneral'))}</div>
           <div class="row-2">
             <div class="field">
               <label>${escapeHtml(t(lang, 'edName'))}</label>
-              <input type="text" id="ed-name" value="${escapeHtml(this._config.name)}" placeholder="${escapeHtml(t(lang, 'edOptionalName'))}" />
+              <input type="text" id="cfg-name" value="${escapeHtml(this._config.name)}" placeholder="${escapeHtml(t(lang, 'edOptionalName'))}" />
             </div>
             <div class="field">
               <label>${escapeHtml(t(lang, 'edLanguage'))}</label>
-              <select id="ed-language">${langOptionsHtml}</select>
+              <select id="cfg-lang">
+                ${LANGUAGE_OPTIONS.map((o) => `<option value="${o.code}" ${this._config.language === o.code ? 'selected' : ''}>${escapeHtml(o.code === 'auto' ? t(lang, 'edAuto') : o.label)}</option>`).join('')}
+              </select>
             </div>
-          </div>
-
-          <div class="field">
-            <label>${escapeHtml(t(lang, 'edPrimaryEntity'))}</label>
-            ${this._renderEntitySelect('ed-primary', ['input_datetime', 'time', 'datetime'], this._config.primary_entity, t(lang, 'edNone'))}
-          </div>
-
-          <div class="field">
-            <label>${escapeHtml(t(lang, 'edTargetEntity'))}</label>
-            ${this._renderEntitySelect('ed-entity', ['switch', 'water_heater', 'light', 'input_boolean', 'climate', 'fan'], this._config.entity, t(lang, 'edNone'))}
-          </div>
-
-          <div class="field">
-            <label>${escapeHtml(t(lang, 'edIssurEntity'))}</label>
-            ${this._renderEntitySelect('ed-issur', ['binary_sensor', 'sensor'], this._config.issur_melacha_entity, t(lang, 'edNone'))}
           </div>
 
           <div class="row-2">
             <div class="field">
-              <label>${escapeHtml(t(lang, 'edStartEntity'))}</label>
-              ${this._renderEntitySelect('ed-start', ['sensor'], this._config.shabbat_start_entity, t(lang, 'edNone'))}
+              <label>${escapeHtml(t(lang, 'edIssurEntity'))}</label>
+              ${this._selectSingle(['binary_sensor', 'sensor'], this._config.issur_melacha_entity, t(lang, 'edNone'), 'id="cfg-issur"')}
             </div>
             <div class="field">
-              <label>${escapeHtml(t(lang, 'edEndEntity'))}</label>
-              ${this._renderEntitySelect('ed-end', ['sensor'], this._config.shabbat_end_entity, t(lang, 'edNone'))}
+              <label>${escapeHtml(t(lang, 'edDefaultTab'))}</label>
+              <select id="cfg-tab">
+                <option value="shabbat" ${this._config.default_tab === 'shabbat' ? 'selected' : ''}>${escapeHtml(t(lang, 'tabShabbat'))}</option>
+                <option value="manual" ${this._config.default_tab === 'manual' ? 'selected' : ''}>${escapeHtml(t(lang, 'tabManual'))}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edShabbatInEntity'))}</label>
+              ${this._selectSingle(['sensor'], this._config.shabbat_in_entity, t(lang, 'edNone'), 'id="cfg-shin"')}
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edShabbatOutEntity'))}</label>
+              ${this._selectSingle(['sensor'], this._config.shabbat_out_entity, t(lang, 'edNone'), 'id="cfg-shout"')}
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edChagInEntity'))}</label>
+              ${this._selectSingle(['sensor'], this._config.chag_in_entity, t(lang, 'edNone'), 'id="cfg-chin"')}
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edChagOutEntity'))}</label>
+              ${this._selectSingle(['sensor'], this._config.chag_out_entity, t(lang, 'edNone'), 'id="cfg-chout"')}
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edBeforeInMins'))}</label>
+              <input type="number" id="cfg-bin" value="${this._config.default_before_in_minutes}" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edAfterOutMins'))}</label>
+              <input type="number" id="cfg-aout" value="${this._config.default_after_out_minutes}" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edBeforeInEntity'))}</label>
+              ${this._selectSingle(['number', 'input_number'], this._config.before_in_offset_entity, t(lang, 'edNone'), 'id="cfg-bin-ent"')}
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edAfterOutEntity'))}</label>
+              ${this._selectSingle(['number', 'input_number'], this._config.after_out_offset_entity, t(lang, 'edNone'), 'id="cfg-aout-ent"')}
             </div>
           </div>
 
           <div class="row-3">
             <div class="field">
               <label>${escapeHtml(t(lang, 'edStepMinutes'))}</label>
-              <input type="number" id="ed-step" min="1" max="30" value="${this._config.step_minutes}" />
+              <input type="number" id="cfg-step" min="1" max="30" value="${this._config.step_minutes}" />
             </div>
             <div class="field">
               <label>${escapeHtml(t(lang, 'edHourStep'))}</label>
-              <input type="number" id="ed-hstep" min="1" max="12" value="${this._config.hour_step}" />
+              <input type="number" id="cfg-hstep" min="1" max="12" value="${this._config.hour_step}" />
             </div>
             <div class="field">
               <label>${escapeHtml(t(lang, 'edCommitDelay'))}</label>
-              <input type="number" id="ed-delay" min="0" max="5000" step="100" value="${this._config.commit_delay}" />
+              <input type="number" id="cfg-delay" min="0" max="5000" step="100" value="${this._config.commit_delay}" />
             </div>
           </div>
 
-          <label class="check-row">
-            <input type="checkbox" id="ed-rel" ${this._config.show_relative ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edShowRelative'))}</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="ed-quick" ${this._config.quick_buttons ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edQuickButtons'))}</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="ed-lock" ${this._config.lock_on_issur_melacha ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edLockIssur'))}</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="ed-show-times" ${this._config.show_shabbat_times ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edShowShabbatTimes'))}</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="ed-compact" ${this._config.compact ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edCompact'))}</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="ed-haptic" ${this._config.haptic ? 'checked' : ''} />
-            <span>${escapeHtml(t(lang, 'edHaptic'))}</span>
-          </label>
+          <label class="chk"><input type="checkbox" id="cfg-times" ${this._config.show_shabbat_times ? 'checked' : ''} /><span>${escapeHtml(t(lang, 'edShowShabbatTimes'))}</span></label>
+          <label class="chk"><input type="checkbox" id="cfg-lock" ${this._config.lock_on_issur_melacha ? 'checked' : ''} /><span>${escapeHtml(t(lang, 'edLockIssur'))}</span></label>
+          <label class="chk"><input type="checkbox" id="cfg-haptic" ${this._config.haptic ? 'checked' : ''} /><span>${escapeHtml(t(lang, 'edHaptic'))}</span></label>
         </div>
 
-        <div class="section">
-          <div class="section-title">${escapeHtml(t(lang, 'edSlots'))}</div>
-          ${slotsHtml}
-          <button type="button" class="add-slot-btn" id="ed-add-slot">${escapeHtml(t(lang, 'edAddSlot'))}</button>
+        <div class="sec">
+          <div class="sec-title">${escapeHtml(t(lang, 'edShabbatRules'))}</div>
+          ${shabbatEditors}
+          <button type="button" class="add-btn" id="add-shabbat-rule">${escapeHtml(t(lang, 'edAddShabbatRule'))}</button>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">${escapeHtml(t(lang, 'edManualRules'))}</div>
+          ${manualEditors}
+          <button type="button" class="add-btn" id="add-manual-rule">${escapeHtml(t(lang, 'edAddManualRule'))}</button>
         </div>
       </div>
     `;
 
-    this._bindEditorEvents();
+    this._bindEditor();
   }
 
-  _bindEditorEvents() {
+  _bindEditor() {
     const root = this.shadowRoot;
-
-    const bindVal = (id, key, transform = (v) => v, rerender = false) => {
+    const bindField = (id, key, fn = (v) => v, rerender = false) => {
       const el = root.getElementById(id);
       if (!el) return;
-      const evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
-      el.addEventListener(evt, (e) => {
-        const raw = el.type === 'checkbox' ? e.target.checked : e.target.value;
-        const next = { ...this._config, [key]: transform(raw) };
-        this._emitConfig(next);
+      const ev = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+      el.addEventListener(ev, (e) => {
+        const val = el.type === 'checkbox' ? e.target.checked : e.target.value;
+        this._emit({ ...this._config, [key]: fn(val) });
         if (rerender) this._render();
       });
     };
 
-    bindVal('ed-name', 'name');
-    bindVal('ed-language', 'language', (v) => v, true);
-    bindVal('ed-primary', 'primary_entity', (v) => v, true);
-    bindVal('ed-entity', 'entity');
-    bindVal('ed-issur', 'issur_melacha_entity');
-    bindVal('ed-start', 'shabbat_start_entity');
-    bindVal('ed-end', 'shabbat_end_entity');
-    bindVal('ed-step', 'step_minutes', (v) => clamp(Number(v) || 5, 1, 30));
-    bindVal('ed-hstep', 'hour_step', (v) => clamp(Number(v) || 1, 1, 12), true);
-    bindVal('ed-delay', 'commit_delay', (v) => clamp(Number(v) ?? 600, 0, 5000));
-    bindVal('ed-rel', 'show_relative', Boolean);
-    bindVal('ed-quick', 'quick_buttons', Boolean, true);
-    bindVal('ed-lock', 'lock_on_issur_melacha', Boolean);
-    bindVal('ed-show-times', 'show_shabbat_times', Boolean);
-    bindVal('ed-compact', 'compact', Boolean);
-    bindVal('ed-haptic', 'haptic', Boolean);
+    bindField('cfg-name', 'name');
+    bindField('cfg-lang', 'language', (v) => v, true);
+    bindField('cfg-issur', 'issur_melacha_entity');
+    bindField('cfg-tab', 'default_tab');
+    bindField('cfg-shin', 'shabbat_in_entity');
+    bindField('cfg-shout', 'shabbat_out_entity');
+    bindField('cfg-chin', 'chag_in_entity');
+    bindField('cfg-chout', 'chag_out_entity');
+    bindField('cfg-bin', 'default_before_in_minutes', Number);
+    bindField('cfg-aout', 'default_after_out_minutes', Number);
+    bindField('cfg-bin-ent', 'before_in_offset_entity');
+    bindField('cfg-aout-ent', 'after_out_offset_entity');
+    bindField('cfg-step', 'step_minutes', (v) => clamp(Number(v) || 5, 1, 30));
+    bindField('cfg-hstep', 'hour_step', (v) => clamp(Number(v) || 1, 1, 12));
+    bindField('cfg-delay', 'commit_delay', (v) => clamp(Number(v) ?? 400, 0, 5000));
+    bindField('cfg-times', 'show_shabbat_times', Boolean);
+    bindField('cfg-lock', 'lock_on_issur_melacha', Boolean);
+    bindField('cfg-haptic', 'haptic', Boolean);
 
-    root.querySelectorAll('.slot-field').forEach((el) => {
-      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
-      el.addEventListener(evt, (e) => {
+    root.querySelectorAll('.r-field').forEach((el) => {
+      const ev = el.tagName === 'SELECT' || el.type === 'time' ? 'change' : 'input';
+      el.addEventListener(ev, (e) => {
+        const kind = el.dataset.kind;
         const idx = Number(el.dataset.idx);
-        const key = el.dataset.key;
-        const slots = this._config.slots.map((s, i) =>
-          i === idx ? { ...s, [key]: e.target.value } : s
-        );
-        this._emitConfig({ ...this._config, slots });
-        if (key === 'start_mode' || key === 'end_mode') {
-          this._render();
-        }
+        const field = el.dataset.field;
+        const listKey = kind === 'shabbat' ? 'shabbat_rules' : 'manual_rules';
+        const nextList = this._config[listKey].map((item, i) => {
+          if (i !== idx) return item;
+          const parsedVal = field === 'offset_minutes' || field === 'on_day' || field === 'off_day'
+            ? Number(e.target.value)
+            : e.target.value;
+          return { ...item, [field]: parsedVal };
+        });
+        this._emit({ ...this._config, [listKey]: nextList });
       });
     });
 
-    root.querySelectorAll('[data-remove]').forEach((btn) => {
+    root.querySelectorAll('.multi-check').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const kind = chk.dataset.kind;
+        const idx = Number(chk.dataset.idx);
+        const field = chk.dataset.field;
+        const listKey = kind === 'shabbat' ? 'shabbat_rules' : 'manual_rules';
+        const nextList = this._config[listKey].map((item, i) => {
+          if (i !== idx) return item;
+          const set = new Set(item[field] || []);
+          if (chk.checked) set.add(chk.value);
+          else set.delete(chk.value);
+          return { ...item, [field]: Array.from(set) };
+        });
+        this._emit({ ...this._config, [listKey]: nextList });
+      });
+    });
+
+    root.querySelectorAll('[data-del-kind]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.remove);
-        const slots = this._config.slots.filter((_, i) => i !== idx);
-        this._emitConfig({ ...this._config, slots });
+        const listKey = btn.dataset.delKind === 'shabbat' ? 'shabbat_rules' : 'manual_rules';
+        const idx = Number(btn.dataset.delIdx);
+        const nextList = this._config[listKey].filter((_, i) => i !== idx);
+        this._emit({ ...this._config, [listKey]: nextList });
         this._render();
       });
     });
 
-    const addBtn = root.getElementById('ed-add-slot');
-    if (addBtn) {
-      addBtn.addEventListener('click', () => {
-        const nextIdx = this._config.slots.length;
-        const slots = [
-          ...this._config.slots,
-          normalizeSlot({ name: `Window ${nextIdx + 1}` }, nextIdx),
-        ];
-        this._emitConfig({ ...this._config, slots });
-        this._render();
-      });
-    }
+    root.getElementById('add-shabbat-rule')?.addEventListener('click', () => {
+      const next = [
+        ...this._config.shabbat_rules,
+        normalizeShabbatRule({ offset_minutes: this._config.default_before_in_minutes }, this._config.shabbat_rules.length),
+      ];
+      this._emit({ ...this._config, shabbat_rules: next });
+      this._render();
+    });
 
-    root.querySelectorAll('.slot-editor-card').forEach((cardEl) => {
-      cardEl.addEventListener('dragstart', () => {
-        this._dragIdx = Number(cardEl.dataset.idx);
+    root.getElementById('add-manual-rule')?.addEventListener('click', () => {
+      const next = [
+        ...this._config.manual_rules,
+        normalizeManualRule({}, this._config.manual_rules.length),
+      ];
+      this._emit({ ...this._config, manual_rules: next });
+      this._render();
+    });
+
+    root.querySelectorAll('.box[draggable="true"]').forEach((box) => {
+      box.addEventListener('dragstart', () => {
+        this._dragKind = box.dataset.kind;
+        this._dragIdx = Number(box.dataset.idx);
       });
-      cardEl.addEventListener('dragover', (e) => {
+      box.addEventListener('dragover', (e) => e.preventDefault());
+      box.addEventListener('drop', (e) => {
         e.preventDefault();
-      });
-      cardEl.addEventListener('drop', (e) => {
-        e.preventDefault();
-        const targetIdx = Number(cardEl.dataset.idx);
-        if (this._dragIdx === null || this._dragIdx === targetIdx) return;
-        const slots = [...this._config.slots];
-        const [moved] = slots.splice(this._dragIdx, 1);
-        slots.splice(targetIdx, 0, moved);
+        const targetKind = box.dataset.kind;
+        const targetIdx = Number(box.dataset.idx);
+        if (this._dragKind !== targetKind || this._dragIdx === null || this._dragIdx === targetIdx) return;
+        const listKey = targetKind === 'shabbat' ? 'shabbat_rules' : 'manual_rules';
+        const arr = [...this._config[listKey]];
+        const [moved] = arr.splice(this._dragIdx, 1);
+        arr.splice(targetIdx, 0, moved);
+        this._dragKind = null;
         this._dragIdx = null;
-        this._emitConfig({ ...this._config, slots });
+        this._emit({ ...this._config, [listKey]: arr });
         this._render();
       });
     });
@@ -2323,7 +1949,7 @@ if (!window.customCards.some((c) => c.type === 'modern-schedule-card')) {
     type: 'modern-schedule-card',
     name: 'Modern Schedule & Shabbat Timer Card',
     description:
-      'Modern Lovelace Shabbat timer & schedule card with touch-friendly hold-to-step pickers, debounced saves, relative time, candle-lighting/havdalah offsets, and Jewish Calendar Issur Melacha support.',
+      'Dual-mode Lovelace card for Shabbat/Chag Issur Melacha rules and manual day/time/recurring schedules with per-rule toggles and multi-entity ON/OFF lists.',
     preview: true,
     documentationURL: 'https://github.com/sharonoren1/modern-schedule-card',
   });

@@ -1,4 +1,6 @@
 {
   "name": "Modern Schedule & Shabbat Timer Card",
-  "render_readme": true
+  "filename": "modern-schedule-card.js",
+  "render_readme": true,
+  "content_in_root": true
 }

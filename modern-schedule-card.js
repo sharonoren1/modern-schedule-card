@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.4.0';
+const CARD_VERSION = '1.4.1';
 
 const RTL_LANGS = new Set(['he']);
 
@@ -1532,6 +1532,7 @@ class ModernScheduleCardEditor extends HTMLElement {
 
   setConfig(config) {
     this._config = {
+      ...(config?.type ? { type: config.type } : {}),
       name: config?.name || '',
       language: config?.language || 'auto',
       default_tab: config?.default_tab === 'shabbat' ? 'shabbat' : 'weekday',
@@ -1591,8 +1592,12 @@ class ModernScheduleCardEditor extends HTMLElement {
   }
 
   _emit(next) {
-    this._config = next;
-    fireEvent(this, 'config-changed', { config: next });
+    const payload = {
+      ...(this._config?.type ? { type: this._config.type } : {}),
+      ...next,
+    };
+    this._config = payload;
+    fireEvent(this, 'config-changed', { config: payload });
   }
 
   _allEntitiesByDomains(domains) {
@@ -1875,7 +1880,15 @@ class ModernScheduleCardEditor extends HTMLElement {
     };
 
     bindField('cfg-name', 'name');
-    bindField('cfg-lang', 'language', (v) => v, true);
+    bindField('cfg-lang', 'language', (v) => v, false);
+    const langSel = root.getElementById('cfg-lang');
+    if (langSel) {
+      langSel.addEventListener('change', () => {
+        setTimeout(() => {
+          if (this.isConnected) this._render();
+        }, 0);
+      });
+    }
     bindField('cfg-tab', 'default_tab');
     bindField('cfg-issur', 'issur_melacha_entity');
     bindField('cfg-bin', 'before_in_minutes', Number);

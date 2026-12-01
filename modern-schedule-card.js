@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.5.0';
+const CARD_VERSION = '1.7.0';
 
 const RTL_LANGS = new Set(['he']);
 
@@ -206,7 +206,7 @@ const LANGUAGE_OPTIONS = [
   { code: 'ru', label: 'Русский (Russian)' },
 ];
 
-const CONTROLLABLE_DOMAINS = ['switch', 'water_heater', 'light', 'input_boolean', 'climate', 'fan'];
+const CONTROLLABLE_DOMAINS = ['light', 'switch', 'input_boolean', 'fan'];
 
 const ICONS = {
   candle: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2H9V2zm3 3c-1.1 0-2 .9-2 2 0 .74.4 1.38 1 1.72V10H9v12h6V10h-2V8.72c.6-.34 1-.98 1-1.72 0-1.1-.9-2-2-2zm-1 7h2v8h-2v-8z"/></svg>',
@@ -347,6 +347,96 @@ function shiftMinutes(baseTime, deltaMinutes) {
   };
 }
 
+function detectJewishCalendarEntities(hass) {
+  const result = {
+    issur: '',
+    shabbatIn: '',
+    shabbatOut: '',
+    chagIn: '',
+    chagOut: '',
+  };
+  if (!hass || !hass.states) return result;
+  const ids = Object.keys(hass.states);
+  const jcIds = ids.filter((id) => /jewish_calendar/i.test(id));
+  const pool = jcIds.length ? jcIds : ids;
+
+  result.issur =
+    jcIds.find((id) => /issur_melacha/i.test(id)) ||
+    ids.find((id) => /issur_melacha/i.test(id)) ||
+    '';
+
+  result.shabbatIn =
+    jcIds.find((id) => /(shabbat|candle).*(in|start|lighting)/i.test(id) || /candle_lighting/i.test(id)) ||
+    ids.find((id) => /candle_lighting/i.test(id)) ||
+    '';
+
+  result.shabbatOut =
+    jcIds.find((id) => /(shabbat|havdalah).*(out|end)/i.test(id) || /havdalah/i.test(id)) ||
+    ids.find((id) => /havdalah/i.test(id)) ||
+    '';
+
+  result.chagIn =
+    jcIds.find((id) => /(chag|yom_tov|holiday|fest).*(in|start|begin)/i.test(id)) ||
+    '';
+
+  result.chagOut =
+    jcIds.find((id) => /(chag|yom_tov|holiday|fest).*(out|end)/i.test(id)) ||
+    '';
+
+  // Fallback to generic upcoming_candle_lighting / upcoming_havdalah if present
+  if (!result.shabbatIn) {
+    result.shabbatIn = pool.find((id) => /candle_lighting/i.test(id)) || '';
+  }
+  if (!result.shabbatOut) {
+    result.shabbatOut = pool.find((id) => /havdalah/i.test(id)) || '';
+  }
+
+  return result;
+}
+
+function parseBoundaryTimestamp(stateObj) {
+  if (!stateObj || stateObj.state === 'unavailable' || stateObj.state === 'unknown') {
+    return null;
+  }
+  const raw = String(stateObj.state || '').trim();
+  const dt = new Date(raw);
+  if (!Number.isNaN(dt.getTime()) && (raw.includes('T') || raw.includes('-') || raw.includes('/'))) {
+    return {
+      hour: dt.getHours(),
+      minute: dt.getMinutes(),
+      day: dt.getDay(),
+      ts: dt.getTime(),
+    };
+  }
+  const match = raw.match(/(\d{1,2}):(\d{2})/);
+  if (match) {
+    const now = new Date();
+    const h = clamp(Number(match[1]), 0, 23);
+    const m = clamp(Number(match[2]), 0, 59);
+    const cand = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+    if (cand.getTime() < now.getTime() - 6 * 3600000) {
+      cand.setDate(cand.getDate() + 1);
+    }
+    return { hour: h, minute: m, day: cand.getDay(), ts: cand.getTime() };
+  }
+  return null;
+}
+
+function pickClosestBoundary(shabbatBoundary, chagBoundary) {
+  const nowTs = Date.now();
+  const candidates = [shabbatBoundary, chagBoundary].filter(Boolean);
+  if (!candidates.length) return null;
+
+  // Prefer closest upcoming (>= now - 15m), otherwise closest overall
+  const upcoming = candidates
+    .map((c) => ({ c, diff: Math.abs(c.ts - nowTs), isFutureOrRecent: c.ts >= nowTs - 15 * 60000 }))
+    .sort((a, b) => {
+      if (a.isFutureOrRecent !== b.isFutureOrRecent) return a.isFutureOrRecent ? -1 : 1;
+      return a.diff - b.diff;
+    });
+  return upcoming[0].c;
+}
+
 function normalizeGroup(grp = {}, idx = 0, kind = 'weekday') {
   const mergedEntities = Array.isArray(grp.entities)
     ? grp.entities
@@ -396,16 +486,11 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    let issurEntity = '';
-    let shabbatIn = '';
-    let shabbatOut = '';
+    const jc = detectJewishCalendarEntities(hass);
     let sampleEntities = [];
 
     if (hass && hass.states) {
       const ids = Object.keys(hass.states);
-      issurEntity = ids.find((id) => /issur_melacha/i.test(id)) || '';
-      shabbatIn = ids.find((id) => /candle_lighting/i.test(id)) || '';
-      shabbatOut = ids.find((id) => /havdalah/i.test(id)) || '';
       sampleEntities = ids
         .filter((id) => CONTROLLABLE_DOMAINS.includes(id.split('.')[0]))
         .slice(0, 2);
@@ -415,11 +500,11 @@ class ModernScheduleCard extends HTMLElement {
       name: '',
       language: 'auto',
       default_tab: 'weekday',
-      issur_melacha_entity: issurEntity,
-      shabbat_in_entity: shabbatIn,
-      shabbat_out_entity: shabbatOut,
-      chag_in_entity: '',
-      chag_out_entity: '',
+      issur_melacha_entity: jc.issur,
+      shabbat_in_entity: jc.shabbatIn,
+      shabbat_out_entity: jc.shabbatOut,
+      chag_in_entity: jc.chagIn,
+      chag_out_entity: jc.chagOut,
       before_in_minutes: 20,
       after_out_minutes: 20,
       before_in_offset_entity: '',
@@ -517,6 +602,15 @@ class ModernScheduleCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (!this._config) return;
+    if (!this._jcApplied && hass?.states) {
+      const jc = detectJewishCalendarEntities(hass);
+      if (!this._config.issur_melacha_entity && jc.issur) this._config.issur_melacha_entity = jc.issur;
+      if (!this._config.shabbat_in_entity && jc.shabbatIn) this._config.shabbat_in_entity = jc.shabbatIn;
+      if (!this._config.shabbat_out_entity && jc.shabbatOut) this._config.shabbat_out_entity = jc.shabbatOut;
+      if (!this._config.chag_in_entity && jc.chagIn) this._config.chag_in_entity = jc.chagIn;
+      if (!this._config.chag_out_entity && jc.chagOut) this._config.chag_out_entity = jc.chagOut;
+      this._jcApplied = true;
+    }
     const sig = `${this._getLang()}|${this._isRtl()}|${this._activeTab}|${this._pickerOpenFor}|${this._config.weekday_groups.length}|${this._config.shabbat_groups.length}`;
     if (!this._rendered || sig !== this._lastSignature) {
       this._renderStructure();
@@ -570,27 +664,27 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   _getBoundaryTimes() {
-    const chagIn = this._config.chag_in_entity ? parseBoundaryDateTime(this._hass?.states?.[this._config.chag_in_entity]) : null;
+    const chagIn = this._config.chag_in_entity ? parseBoundaryTimestamp(this._hass?.states?.[this._config.chag_in_entity]) : null;
     const shabbatIn = this._config.shabbat_in_entity
-      ? parseBoundaryDateTime(this._hass?.states?.[this._config.shabbat_in_entity])
+      ? parseBoundaryTimestamp(this._hass?.states?.[this._config.shabbat_in_entity])
       : null;
     const chagOut = this._config.chag_out_entity
-      ? parseBoundaryDateTime(this._hass?.states?.[this._config.chag_out_entity])
+      ? parseBoundaryTimestamp(this._hass?.states?.[this._config.chag_out_entity])
       : null;
     const shabbatOut = this._config.shabbat_out_entity
-      ? parseBoundaryDateTime(this._hass?.states?.[this._config.shabbat_out_entity])
+      ? parseBoundaryTimestamp(this._hass?.states?.[this._config.shabbat_out_entity])
       : null;
 
-    const activeIn = chagIn || shabbatIn;
-    const activeOut = chagOut || shabbatOut;
+    const activeIn = pickClosestBoundary(shabbatIn, chagIn);
+    const activeOut = pickClosestBoundary(shabbatOut, chagOut);
 
     return {
       inTime: activeIn ? { hour: activeIn.hour, minute: activeIn.minute } : null,
       outTime: activeOut ? { hour: activeOut.hour, minute: activeOut.minute } : null,
       inFull: activeIn,
       outFull: activeOut,
-      usingChagIn: Boolean(chagIn),
-      usingChagOut: Boolean(chagOut),
+      usingChagIn: Boolean(activeIn && chagIn && activeIn.ts === chagIn.ts),
+      usingChagOut: Boolean(activeOut && chagOut && activeOut.ts === chagOut.ts),
     };
   }
 
@@ -614,6 +708,13 @@ class ModernScheduleCard extends HTMLElement {
     return kind === 'shabbat' ? 'shabbat_groups' : 'weekday_groups';
   }
 
+  _persistBackup(cfg) {
+    try {
+      const key = `msc_cfg_backup_${cfg?.name || 'default'}`;
+      localStorage.setItem(key, JSON.stringify(cfg));
+    } catch (_) {}
+  }
+
   _emitConfigUpdate(mutateFn) {
     const nextConfig = {
       ...this._config,
@@ -628,6 +729,7 @@ class ModernScheduleCard extends HTMLElement {
     };
     mutateFn(nextConfig);
     this._config = nextConfig;
+    this._persistBackup(nextConfig);
     this._rendered = false;
     this._renderStructure();
     this._updateState();
@@ -645,6 +747,61 @@ class ModernScheduleCard extends HTMLElement {
       fireEvent(this, 'config-changed', { config: this._config });
     }, delay);
     this._pendingTimers.set('config', timer);
+  }
+
+  _evaluateDueSchedules() {
+    if (!this._config || !this._hass) return;
+    if (this._isLocked()) return;
+
+    const now = new Date();
+    const curDay = now.getDay();
+    const curHM = formatHM(now.getHours(), now.getMinutes());
+    const minuteStamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}_${curHM}`;
+
+    const boundaries = this._getBoundaryTimes();
+    const beforeInMins = this._getBeforeInMinutes();
+    const afterOutMins = this._getAfterOutMinutes();
+    const isIssur = this._isIssurMelachaActive();
+
+    const runForGroupList = (kind, groups) => {
+      (groups || []).forEach((grp) => {
+        if (!this._isGroupEnabled(grp)) return;
+        if (kind === 'shabbat' && this._config.issur_melacha_entity && !isIssur && !boundaries.inFull && !boundaries.outFull) {
+          return;
+        }
+        const onEff = this._computeEffectiveClock(kind, grp, 'on', boundaries, beforeInMins, afterOutMins);
+        const offEff = this._computeEffectiveClock(kind, grp, 'off', boundaries, beforeInMins, afterOutMins);
+
+        if (Number(onEff.day) === curDay && onEff.clock === curHM) {
+          const k = `${kind}_${grp.id}_on_${minuteStamp}`;
+          if (!this._lastFiredMinute || this._lastFiredMinute !== k) {
+            this._lastFiredMinute = k;
+            (grp.entities || []).forEach((eid) => {
+              const dom = eid.split('.')[0];
+              if (CONTROLLABLE_DOMAINS.includes(dom) && this._hass.states[eid]) {
+                this._hass.callService(dom, 'turn_on', { entity_id: eid });
+              }
+            });
+          }
+        }
+
+        if (Number(offEff.day) === curDay && offEff.clock === curHM) {
+          const k = `${kind}_${grp.id}_off_${minuteStamp}`;
+          if (!this._lastFiredMinuteOff || this._lastFiredMinuteOff !== k) {
+            this._lastFiredMinuteOff = k;
+            (grp.entities || []).forEach((eid) => {
+              const dom = eid.split('.')[0];
+              if (CONTROLLABLE_DOMAINS.includes(dom) && this._hass.states[eid]) {
+                this._hass.callService(dom, 'turn_off', { entity_id: eid });
+              }
+            });
+          }
+        }
+      });
+    };
+
+    runForGroupList('weekday', this._config.weekday_groups);
+    runForGroupList('shabbat', this._config.shabbat_groups);
   }
 
   _toggleEntityState(entityId) {
@@ -1535,6 +1692,7 @@ class ModernScheduleCard extends HTMLElement {
 
   _updateState() {
     if (!this._config || !this._hass || !this._rendered) return;
+    this._evaluateDueSchedules();
     const root = this.shadowRoot;
     const lang = this._getLang();
     const card = root.querySelector('ha-card');
@@ -1634,7 +1792,18 @@ class ModernScheduleCardEditor extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first && this._config) {
+    if (first && this._config && hass?.states) {
+      const jc = detectJewishCalendarEntities(hass);
+      let changed = false;
+      const next = { ...this._config };
+      if (!next.issur_melacha_entity && jc.issur) { next.issur_melacha_entity = jc.issur; changed = true; }
+      if (!next.shabbat_in_entity && jc.shabbatIn) { next.shabbat_in_entity = jc.shabbatIn; changed = true; }
+      if (!next.shabbat_out_entity && jc.shabbatOut) { next.shabbat_out_entity = jc.shabbatOut; changed = true; }
+      if (!next.chag_in_entity && jc.chagIn) { next.chag_in_entity = jc.chagIn; changed = true; }
+      if (!next.chag_out_entity && jc.chagOut) { next.chag_out_entity = jc.chagOut; changed = true; }
+      if (changed) {
+        this._emit(next);
+      }
       this._render();
     }
   }

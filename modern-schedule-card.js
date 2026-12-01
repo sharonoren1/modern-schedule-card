@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.4.1';
+const CARD_VERSION = '1.5.0';
 
 const RTL_LANGS = new Set(['he']);
 
@@ -302,6 +302,42 @@ function formatHM(hour, minute) {
   return `${pad2(hour)}:${pad2(minute)}`;
 }
 
+function parseBoundaryDateTime(stateObj) {
+  if (!stateObj || stateObj.state === 'unavailable' || stateObj.state === 'unknown') {
+    return null;
+  }
+  const raw = String(stateObj.state || '').trim();
+  const dt = new Date(raw);
+  if (!Number.isNaN(dt.getTime()) && (raw.includes('T') || raw.includes('-') || raw.includes('/'))) {
+    return {
+      hour: dt.getHours(),
+      minute: dt.getMinutes(),
+      day: dt.getDay(),
+    };
+  }
+  const match = raw.match(/(\d{1,2}):(\d{2})/);
+  if (match) {
+    return {
+      hour: clamp(Number(match[1]), 0, 23),
+      minute: clamp(Number(match[2]), 0, 59),
+      day: null,
+    };
+  }
+  return null;
+}
+
+function shiftClockAndDay(baseHour, baseMinute, baseDay, deltaMinutes) {
+  const totalRaw = baseHour * 60 + baseMinute + deltaMinutes;
+  const dayDelta = Math.floor(totalRaw / 1440);
+  const wrapped = (((totalRaw % 1440) + 1440) % 1440);
+  const hour = Math.floor(wrapped / 60);
+  const minute = wrapped % 60;
+  const day = baseDay !== null && baseDay !== undefined
+    ? (((Number(baseDay) + dayDelta) % 7) + 7) % 7
+    : null;
+  return { hour, minute, day };
+}
+
 function shiftMinutes(baseTime, deltaMinutes) {
   if (!baseTime) return null;
   const total = (((baseTime.hour * 60 + baseTime.minute + deltaMinutes) % 1440) + 1440) % 1440;
@@ -534,20 +570,27 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   _getBoundaryTimes() {
-    const chagIn = this._config.chag_in_entity ? parseClockState(this._hass?.states?.[this._config.chag_in_entity]) : null;
+    const chagIn = this._config.chag_in_entity ? parseBoundaryDateTime(this._hass?.states?.[this._config.chag_in_entity]) : null;
     const shabbatIn = this._config.shabbat_in_entity
-      ? parseClockState(this._hass?.states?.[this._config.shabbat_in_entity])
+      ? parseBoundaryDateTime(this._hass?.states?.[this._config.shabbat_in_entity])
       : null;
     const chagOut = this._config.chag_out_entity
-      ? parseClockState(this._hass?.states?.[this._config.chag_out_entity])
+      ? parseBoundaryDateTime(this._hass?.states?.[this._config.chag_out_entity])
       : null;
     const shabbatOut = this._config.shabbat_out_entity
-      ? parseClockState(this._hass?.states?.[this._config.shabbat_out_entity])
+      ? parseBoundaryDateTime(this._hass?.states?.[this._config.shabbat_out_entity])
       : null;
 
+    const activeIn = chagIn || shabbatIn;
+    const activeOut = chagOut || shabbatOut;
+
     return {
-      inTime: chagIn || shabbatIn,
-      outTime: chagOut || shabbatOut,
+      inTime: activeIn ? { hour: activeIn.hour, minute: activeIn.minute } : null,
+      outTime: activeOut ? { hour: activeOut.hour, minute: activeOut.minute } : null,
+      inFull: activeIn,
+      outFull: activeOut,
+      usingChagIn: Boolean(chagIn),
+      usingChagOut: Boolean(chagOut),
     };
   }
 
@@ -800,32 +843,50 @@ class ModernScheduleCard extends HTMLElement {
   }
 
   _computeEffectiveClock(kind, grp, side, boundaries, beforeInMins, afterOutMins) {
-    const baseHM = parseHMString(side === 'on' ? grp.on_time : grp.off_time, { hour: 8, minute: 0 });
+    const isOn = side === 'on';
+    const baseHM = parseHMString(isOn ? grp.on_time : grp.off_time, { hour: 8, minute: 0 });
+    const fallbackDay = clamp(Number(grp[isOn ? 'on_day' : 'off_day'] ?? (isOn ? 5 : 6)), 0, 6);
+
     if (kind !== 'shabbat') {
-      return { clock: formatHM(baseHM.hour, baseHM.minute), offsetNote: '' };
-    }
-
-    if (side === 'on' && grp.use_before_in_offset !== false) {
-      const shifted = boundaries.inTime
-        ? shiftMinutes(boundaries.inTime, -Math.abs(beforeInMins))
-        : shiftMinutes(baseHM, -Math.abs(beforeInMins));
       return {
-        clock: shifted ? formatHM(shifted.hour, shifted.minute) : formatHM(baseHM.hour, baseHM.minute),
-        offsetNote: `−${Math.abs(beforeInMins)}${t(this._getLang(), 'minShort')} ${t(this._getLang(), 'shabbatIn')}`,
+        clock: formatHM(baseHM.hour, baseHM.minute),
+        day: fallbackDay,
+        offsetNote: '',
       };
     }
 
-    if (side === 'off' && grp.use_after_out_offset !== false) {
-      const shifted = boundaries.outTime
-        ? shiftMinutes(boundaries.outTime, Math.abs(afterOutMins))
-        : shiftMinutes(baseHM, Math.abs(afterOutMins));
+    const lang = this._getLang();
+    if (isOn && grp.use_before_in_offset !== false) {
+      const refFull = boundaries.inFull;
+      const baseH = refFull ? refFull.hour : baseHM.hour;
+      const baseM = refFull ? refFull.minute : baseHM.minute;
+      const baseD = refFull && refFull.day !== null ? refFull.day : fallbackDay;
+      const shifted = shiftClockAndDay(baseH, baseM, baseD, -Math.abs(beforeInMins));
       return {
-        clock: shifted ? formatHM(shifted.hour, shifted.minute) : formatHM(baseHM.hour, baseHM.minute),
-        offsetNote: `+${Math.abs(afterOutMins)}${t(this._getLang(), 'minShort')} ${t(this._getLang(), 'shabbatOut')}`,
+        clock: formatHM(shifted.hour, shifted.minute),
+        day: shifted.day !== null ? shifted.day : fallbackDay,
+        offsetNote: `−${Math.abs(beforeInMins)}${t(lang, 'minShort')} ${t(lang, 'shabbatIn')}`,
       };
     }
 
-    return { clock: formatHM(baseHM.hour, baseHM.minute), offsetNote: '' };
+    if (!isOn && grp.use_after_out_offset !== false) {
+      const refFull = boundaries.outFull;
+      const baseH = refFull ? refFull.hour : baseHM.hour;
+      const baseM = refFull ? refFull.minute : baseHM.minute;
+      const baseD = refFull && refFull.day !== null ? refFull.day : fallbackDay;
+      const shifted = shiftClockAndDay(baseH, baseM, baseD, Math.abs(afterOutMins));
+      return {
+        clock: formatHM(shifted.hour, shifted.minute),
+        day: shifted.day !== null ? shifted.day : fallbackDay,
+        offsetNote: `+${Math.abs(afterOutMins)}${t(lang, 'minShort')} ${t(lang, 'shabbatOut')}`,
+      };
+    }
+
+    return {
+      clock: formatHM(baseHM.hour, baseHM.minute),
+      day: fallbackDay,
+      offsetNote: '',
+    };
   }
 
   _renderGroupsList(kind, lang, boundaries) {
@@ -877,7 +938,7 @@ class ModernScheduleCard extends HTMLElement {
                 </div>
                 <div class="day-row" dir="ltr">
                   <button type="button" class="tiny-btn" data-gaction="day-prev" data-kind="${kind}" data-idx="${idx}" data-field="on_day">‹</button>
-                  <span class="day-txt">${escapeHtml(dayLabel(grp.on_day))}</span>
+                  <span class="day-txt">${escapeHtml(dayLabel(onEff.day))}</span>
                   <button type="button" class="tiny-btn" data-gaction="day-next" data-kind="${kind}" data-idx="${idx}" data-field="on_day">›</button>
                 </div>
                 <div class="time-row" dir="ltr">
@@ -898,7 +959,7 @@ class ModernScheduleCard extends HTMLElement {
                 </div>
                 <div class="day-row" dir="ltr">
                   <button type="button" class="tiny-btn" data-gaction="day-prev" data-kind="${kind}" data-idx="${idx}" data-field="off_day">‹</button>
-                  <span class="day-txt">${escapeHtml(dayLabel(grp.off_day))}</span>
+                  <span class="day-txt">${escapeHtml(dayLabel(offEff.day))}</span>
                   <button type="button" class="tiny-btn" data-gaction="day-next" data-kind="${kind}" data-idx="${idx}" data-field="off_day">›</button>
                 </div>
                 <div class="time-row" dir="ltr">

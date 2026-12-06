@@ -5,7 +5,7 @@
  * License: MIT
  */
 
-const CARD_VERSION = '1.8.0';
+const CARD_VERSION = '1.9';
 
 const RTL_LANGS = new Set(['he']);
 
@@ -21,10 +21,10 @@ const WEEKDAYS = [
 
 const TRANSLATIONS = {
   en: {
-    tabWeekday: 'Weekday',
+    tabWeekday: 'Regular Days',
     tabShabbat: 'Shabbat & Chag',
     issurActive: 'Issur Melacha',
-    chol: 'Weekday',
+    chol: 'Regular',
     shabbatIn: 'In',
     shabbatOut: 'Out',
     minShort: 'm',
@@ -37,11 +37,12 @@ const TRANSLATIONS = {
     addEntityBtn: '+ Entity',
     selectEntityPlaceholder: 'Select entity...',
     lockedNotice: 'Locked during Issur Melacha',
-    emptyWeekday: 'No weekday groups yet. Click "+ Add Group" to create one.',
+    emptyWeekday: 'No groups yet. Click "+ Add Group" to create one.',
     emptyShabbat: 'No Shabbat/Chag groups yet. Click "+ Add Group" to create one.',
     noEntitiesSelected: 'No entities in group',
     removeGroupTitle: 'Remove group',
     removeEntityTitle: 'Remove entity from group',
+    editGroupNameTitle: 'Edit group name',
     edGeneral: 'General & Shabbat / Chag Settings',
     edName: 'Card Title',
     edOptionalName: 'Schedule & Shabbat Card',
@@ -60,13 +61,12 @@ const TRANSLATIONS = {
     edAfterOutEntity: 'After-Out Offset Entity (optional number.*)',
     edStepMinutes: 'Minute Step (+/-)',
     edHourStep: 'Hour Step (+/-)',
-    edCommitDelay: 'Save Delay (ms, 0 = instant)',
     edShowTimes: 'Show Shabbat / Chag In & Out times',
     edLockIssur: 'Lock changes during Issur Melacha',
     edHaptic: 'Haptic Feedback',
-    edWeekdayGroups: 'Weekday Groups (Entities + ON/OFF Day & Time)',
+    edWeekdayGroups: 'Regular Days Groups (Entities + ON/OFF Day & Time)',
     edShabbatGroups: 'Shabbat & Chag Groups (Entities + ON/OFF Day & Time)',
-    edAddWeekdayGroup: '+ Add Weekday Group',
+    edAddWeekdayGroup: '+ Add Group',
     edAddShabbatGroup: '+ Add Shabbat / Chag Group',
     edGroupName: 'Group Name',
     edEnableEntity: 'Group Toggle Entity (optional input_boolean / switch)',
@@ -75,16 +75,16 @@ const TRANSLATIONS = {
     edOnTime: 'ON Time',
     edOffDay: 'OFF Day',
     edOffTime: 'OFF Time',
-    edUseBeforeIn: 'Anchor ON to Shabbat/Chag In − offset',
-    edUseAfterOut: 'Anchor OFF to Shabbat/Chag Out + offset',
+    edUseBeforeIn: 'Anchor ON to earliest upcoming In − offset',
+    edUseAfterOut: 'Anchor OFF to earliest upcoming Out + offset',
     edRemove: 'Remove',
     edDragReorder: 'Drag to reorder',
   },
   he: {
-    tabWeekday: 'יום חול',
+    tabWeekday: 'ימים רגילים',
     tabShabbat: 'שבת וחג',
     issurActive: 'איסור מלאכה',
-    chol: 'יום חול',
+    chol: 'רגיל',
     shabbatIn: 'כניסה',
     shabbatOut: 'יציאה',
     minShort: 'דק׳',
@@ -97,11 +97,12 @@ const TRANSLATIONS = {
     addEntityBtn: '+ התקן',
     selectEntityPlaceholder: 'בחר התקן להוספה...',
     lockedNotice: 'נעול בזמן איסור מלאכה',
-    emptyWeekday: 'אין עדיין קבוצות ליום חול. לחץ "+ הוסף קבוצה" ליצירה.',
+    emptyWeekday: 'אין עדיין קבוצות. לחץ "+ הוסף קבוצה" ליצירה.',
     emptyShabbat: 'אין עדיין קבוצות לשבת וחג. לחץ "+ הוסף קבוצה" ליצירה.',
     noEntitiesSelected: 'לא נבחרו התקנים לקבוצה',
     removeGroupTitle: 'הסר קבוצה',
     removeEntityTitle: 'הסר התקן מהקבוצה',
+    editGroupNameTitle: 'ערוך שם קבוצה',
     edGeneral: 'הגדרות כלליות, שבת וחג ואופסטים',
     edName: 'כותרת הכרטיס',
     edOptionalName: 'שעון שבת ותזמון',
@@ -120,13 +121,12 @@ const TRANSLATIONS = {
     edAfterOutEntity: 'ישות אופסט אחרי יציאה (אופציונלי number.*)',
     edStepMinutes: 'קפיצת דקות (+/-)',
     edHourStep: 'קפיצת שעות (+/-)',
-    edCommitDelay: 'השהיית שמירה (מילישניות, 0 = מיידי)',
     edShowTimes: 'הצג שעות כניסה ויציאה (בשבת וחג)',
     edLockIssur: 'נעל שינויים בזמן איסור מלאכה',
     edHaptic: 'רטט במגע (Haptic)',
-    edWeekdayGroups: 'קבוצות יום חול (התקנים + יום ושעת הדלקה וכיבוי)',
+    edWeekdayGroups: 'קבוצות ימים רגילים (התקנים + יום ושעת הדלקה וכיבוי)',
     edShabbatGroups: 'קבוצות שבת וחג (התקנים + יום ושעת הדלקה וכיבוי)',
-    edAddWeekdayGroup: '+ הוסף קבוצת יום חול',
+    edAddWeekdayGroup: '+ הוסף קבוצה',
     edAddShabbatGroup: '+ הוסף קבוצת שבת וחג',
     edGroupName: 'שם הקבוצה',
     edEnableEntity: 'מתג הפעלה לקבוצה (אופציונלי input_boolean / switch)',
@@ -135,16 +135,16 @@ const TRANSLATIONS = {
     edOnTime: 'שעת הדלקה',
     edOffDay: 'יום כיבוי',
     edOffTime: 'שעת כיבוי',
-    edUseBeforeIn: 'עגן הדלקה לכניסת שבת/חג פחות אופסט',
-    edUseAfterOut: 'עגן כיבוי ליציאת שבת/חג ועוד אופסט',
+    edUseBeforeIn: 'עגן הדלקה לכניסה הקרובה ביותר פחות אופסט',
+    edUseAfterOut: 'עגן כיבוי ליציאה הקרובה ביותר ועוד אופסט',
     edRemove: 'הסר',
     edDragReorder: 'גרור לשינוי סדר',
   },
   ru: {
-    tabWeekday: 'Будни',
+    tabWeekday: 'Обычные дни',
     tabShabbat: 'Шаббат и Хаг',
     issurActive: 'Исур Мелаха',
-    chol: 'Будни',
+    chol: 'Обычно',
     shabbatIn: 'Вход',
     shabbatOut: 'Выход',
     minShort: 'м',
@@ -157,11 +157,12 @@ const TRANSLATIONS = {
     addEntityBtn: '+ Устройство',
     selectEntityPlaceholder: 'Выберите устройство...',
     lockedNotice: 'Заблокировано во время Исур Мелаха',
-    emptyWeekday: 'Нет групп для будней. Нажмите "+ Добавить группу".',
+    emptyWeekday: 'Нет групп. Нажмите "+ Добавить группу".',
     emptyShabbat: 'Нет групп для Шаббата/Хага. Нажмите "+ Добавить группу".',
     noEntitiesSelected: 'Устройства не выбраны',
     removeGroupTitle: 'Удалить группу',
     removeEntityTitle: 'Удалить устройство из группы',
+    editGroupNameTitle: 'Изменить название группы',
     edGeneral: 'Общие настройки, Шаббат/Хаг и смещения',
     edName: 'Заголовок карточки',
     edOptionalName: 'Таймер Шаббата и расписание',
@@ -180,13 +181,12 @@ const TRANSLATIONS = {
     edAfterOutEntity: 'Объект смещения ПОСЛЕ выхода (опц. number.*)',
     edStepMinutes: 'Шаг минут (+/-)',
     edHourStep: 'Шаг часов (+/-)',
-    edCommitDelay: 'Задержка сохранения (мс, 0 = сразу)',
     edShowTimes: 'Показывать время входа/выхода (в Шаббат/Хаг)',
     edLockIssur: 'Блокировать при Исур Мелаха',
     edHaptic: 'Виброотклик',
-    edWeekdayGroups: 'Группы будней (Устройства + День/время ВКЛ и ВЫКЛ)',
+    edWeekdayGroups: 'Группы (Устройства + День/время ВКЛ и ВЫКЛ)',
     edShabbatGroups: 'Группы Шаббата и Хага (Устройства + День/время ВКЛ и ВЫКЛ)',
-    edAddWeekdayGroup: '+ Добавить группу будней',
+    edAddWeekdayGroup: '+ Добавить группу',
     edAddShabbatGroup: '+ Добавить группу Шаббат/Хаг',
     edGroupName: 'Название группы',
     edEnableEntity: 'Переключатель группы (опц. input_boolean / switch)',
@@ -195,8 +195,8 @@ const TRANSLATIONS = {
     edOnTime: 'Время ВКЛ',
     edOffDay: 'День ВЫКЛ',
     edOffTime: 'Время ВЫКЛ',
-    edUseBeforeIn: 'Привязать ВКЛ ко входу − смещение',
-    edUseAfterOut: 'Привязать ВЫКЛ к выходу + смещение',
+    edUseBeforeIn: 'Привязать ВКЛ к ближайшему входу − смещение',
+    edUseAfterOut: 'Привязать ВЫКЛ к ближайшему выходу + смещение',
     edRemove: 'Удалить',
     edDragReorder: 'Перетащите для сортировки',
   },
@@ -216,6 +216,7 @@ const ICONS = {
   lock: '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>',
   grip: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>',
 };
 
 function clamp(val, min, max) {
@@ -370,18 +371,14 @@ function parseBoundaryTimestamp(stateObj) {
   return null;
 }
 
-function pickClosestBoundary(shabbatBoundary, chagBoundary) {
-  const nowTs = Date.now();
+// Picks the earliest upcoming boundary between Shabbat and Chag (whichever comes first)
+function pickEarliestBoundary(shabbatBoundary, chagBoundary) {
   const candidates = [shabbatBoundary, chagBoundary].filter(Boolean);
   if (!candidates.length) return null;
-
-  const upcoming = candidates
-    .map((c) => ({ c, diff: Math.abs(c.ts - nowTs), isFutureOrRecent: c.ts >= nowTs - 15 * 60000 }))
-    .sort((a, b) => {
-      if (a.isFutureOrRecent !== b.isFutureOrRecent) return a.isFutureOrRecent ? -1 : 1;
-      return a.diff - b.diff;
-    });
-  return upcoming[0].c;
+  const nowTs = Date.now() - 15 * 60000;
+  const upcoming = candidates.filter((c) => c.ts >= nowTs).sort((a, b) => a.ts - b.ts);
+  if (upcoming.length) return upcoming[0];
+  return candidates.sort((a, b) => Math.abs(a.ts - Date.now()) - Math.abs(b.ts - Date.now()))[0];
 }
 
 function normalizeGroup(grp = {}, idx = 0, kind = 'weekday') {
@@ -412,6 +409,7 @@ class ModernScheduleCard extends HTMLElement {
     this._hass = null;
     this._activeTab = 'weekday';
     this._pickerOpenFor = null;
+    this._editingNameFor = null;
     this._rendered = false;
     this._lastSignature = null;
     this._repeatTimer = null;
@@ -467,7 +465,6 @@ class ModernScheduleCard extends HTMLElement {
       after_out_offset_entity: '',
       step_minutes: 5,
       hour_step: 1,
-      commit_delay: 0,
       show_times: true,
       lock_on_issur_melacha: false,
       haptic: true,
@@ -475,7 +472,7 @@ class ModernScheduleCard extends HTMLElement {
       weekday_groups: [
         normalizeGroup(
           {
-            name: 'Weekday Group 1',
+            name: 'Group 1',
             enabled: true,
             entities: sampleEntities,
             on_day: 0,
@@ -490,7 +487,7 @@ class ModernScheduleCard extends HTMLElement {
       shabbat_groups: [
         normalizeGroup(
           {
-            name: 'Shabbat & Chag Group 1',
+            name: 'Shabbat & Chag 1',
             enabled: true,
             entities: sampleEntities,
             on_day: 5,
@@ -532,7 +529,6 @@ class ModernScheduleCard extends HTMLElement {
       after_out_offset_entity: config?.after_out_offset_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
       hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
-      commit_delay: clamp(Number(config?.commit_delay ?? 0), 0, 5000),
       show_times: config?.show_times !== false && config?.show_shabbat_times !== false,
       lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       haptic: config?.haptic !== false,
@@ -545,8 +541,26 @@ class ModernScheduleCard extends HTMLElement {
         : [],
     };
 
+    const saved = this._loadLocalState();
+    const incomingHasWeekday = Array.isArray(config?.weekday_groups) && config.weekday_groups.length > 0;
+    const incomingHasShabbat = Array.isArray(config?.shabbat_groups) && config.shabbat_groups.length > 0;
+    if (saved && !incomingHasWeekday && !incomingHasShabbat) {
+      if (Array.isArray(saved.weekday_groups) && saved.weekday_groups.length) {
+        this._config.weekday_groups = saved.weekday_groups.map((g, i) => normalizeGroup(g, i, 'weekday'));
+      }
+      if (Array.isArray(saved.shabbat_groups) && saved.shabbat_groups.length) {
+        this._config.shabbat_groups = saved.shabbat_groups.map((g, i) => normalizeGroup(g, i, 'shabbat'));
+      }
+      if (Number.isFinite(Number(saved.before_in_minutes))) {
+        this._config.before_in_minutes = Number(saved.before_in_minutes);
+      }
+      if (Number.isFinite(Number(saved.after_out_minutes))) {
+        this._config.after_out_minutes = Number(saved.after_out_minutes);
+      }
+    }
+
     if (!this._rendered) {
-      this._activeTab = this._config.default_tab;
+      this._activeTab = saved?.active_tab || this._config.default_tab;
     }
     this._rendered = false;
     this._lastSignature = null;
@@ -568,7 +582,7 @@ class ModernScheduleCard extends HTMLElement {
       if (!this._config.chag_out_entity && jc.chagOut) this._config.chag_out_entity = jc.chagOut;
       this._jcApplied = true;
     }
-    const sig = `${this._getLang()}|${this._isRtl()}|${this._activeTab}|${this._pickerOpenFor}|${this._config.weekday_groups.length}|${this._config.shabbat_groups.length}`;
+    const sig = `${this._getLang()}|${this._isRtl()}|${this._activeTab}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.weekday_groups.length}|${this._config.shabbat_groups.length}`;
     if (!this._rendered || sig !== this._lastSignature) {
       this._renderStructure();
     }
@@ -632,8 +646,8 @@ class ModernScheduleCard extends HTMLElement {
       ? parseBoundaryTimestamp(this._hass?.states?.[this._config.shabbat_out_entity])
       : null;
 
-    const activeIn = pickClosestBoundary(shabbatIn, chagIn);
-    const activeOut = pickClosestBoundary(shabbatOut, chagOut);
+    const activeIn = pickEarliestBoundary(shabbatIn, chagIn);
+    const activeOut = pickEarliestBoundary(shabbatOut, chagOut);
 
     return {
       inTime: activeIn ? { hour: activeIn.hour, minute: activeIn.minute } : null,
@@ -659,15 +673,35 @@ class ModernScheduleCard extends HTMLElement {
     return Math.round(Number(this._config.after_out_minutes ?? 20));
   }
 
-  _getListKeyByKind(kind) {
-    return kind === 'shabbat' ? 'shabbat_groups' : 'weekday_groups';
+  _getStorageKey() {
+    const base = this._config?.name || this._config?.title || 'main';
+    return `msc_state_v1_${encodeURIComponent(String(base))}`;
   }
 
-  _persistBackup(cfg) {
+  _saveLocalState(cfg) {
     try {
-      const key = `msc_cfg_backup_${cfg?.name || 'default'}`;
-      localStorage.setItem(key, JSON.stringify(cfg));
+      localStorage.setItem(this._getStorageKey(), JSON.stringify({
+        weekday_groups: cfg.weekday_groups,
+        shabbat_groups: cfg.shabbat_groups,
+        before_in_minutes: cfg.before_in_minutes,
+        after_out_minutes: cfg.after_out_minutes,
+        active_tab: this._activeTab,
+      }));
     } catch (_) {}
+  }
+
+  _loadLocalState() {
+    try {
+      const raw = localStorage.getItem(this._getStorageKey());
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _getListKeyByKind(kind) {
+    return kind === 'shabbat' ? 'shabbat_groups' : 'weekday_groups';
   }
 
   _emitConfigUpdate(mutateFn) {
@@ -685,7 +719,7 @@ class ModernScheduleCard extends HTMLElement {
     };
     mutateFn(nextConfig);
     this._config = nextConfig;
-    this._persistBackup(nextConfig);
+    this._saveLocalState(nextConfig);
     this._rendered = false;
     this._renderStructure();
     this._updateState();
@@ -807,6 +841,17 @@ class ModernScheduleCard extends HTMLElement {
     return Boolean(grp.enabled);
   }
 
+  _renameGroup(kind, idx, nextName) {
+    const listKey = this._getListKeyByKind(kind);
+    const trimmed = String(nextName ?? '').trim();
+    this._editingNameFor = null;
+    this._emitConfigUpdate((cfg) => {
+      if (cfg[listKey][idx]) {
+        cfg[listKey][idx].name = trimmed || `Group ${idx + 1}`;
+      }
+    });
+  }
+
   _cycleDay(kind, idx, dayField, dir) {
     if (this._isLocked()) return;
     const listKey = this._getListKeyByKind(kind);
@@ -866,6 +911,9 @@ class ModernScheduleCard extends HTMLElement {
     triggerHaptic(this, this._config.haptic, 'light');
     if (this._pickerOpenFor === `${kind}:${idx}`) {
       this._pickerOpenFor = null;
+    }
+    if (this._editingNameFor === `${kind}:${idx}`) {
+      this._editingNameFor = null;
     }
     this._emitConfigUpdate((cfg) => {
       cfg[listKey] = cfg[listKey].filter((_, i) => i !== idx);
@@ -1046,11 +1094,20 @@ class ModernScheduleCard extends HTMLElement {
         const enabled = this._isGroupEnabled(grp);
         const onEff = this._computeEffectiveClock(kind, grp, 'on', boundaries, beforeInMins, afterOutMins);
         const offEff = this._computeEffectiveClock(kind, grp, 'off', boundaries, beforeInMins, afterOutMins);
+        const nameKey = `${kind}:${idx}`;
+        const isEditingName = this._editingNameFor === nameKey;
 
         return `
           <div class="grp-card ${enabled ? '' : 'is-off'}">
             <div class="grp-head">
-              <span class="grp-title">${escapeHtml(grp.name)}</span>
+              ${
+                isEditingName
+                  ? `<input type="text" class="inline-name-input" data-kind="${kind}" data-idx="${idx}" value="${escapeHtml(grp.name)}" />`
+                  : `<div class="grp-title-row">
+                      <span class="grp-title">${escapeHtml(grp.name)}</span>
+                      <button type="button" class="edit-name-btn" data-edit-name="${nameKey}" title="${escapeHtml(t(lang, 'editGroupNameTitle'))}" aria-label="${escapeHtml(t(lang, 'editGroupNameTitle'))}">${ICONS.edit}</button>
+                    </div>`
+              }
               <div class="grp-actions">
                 <button type="button" class="toggle-sw" data-kind="${kind}" data-idx="${idx}" role="switch" aria-checked="${enabled}">
                   <span class="toggle-thumb"></span>
@@ -1121,7 +1178,7 @@ class ModernScheduleCard extends HTMLElement {
     if (!this._config) return;
     const lang = this._getLang();
     const isRtl = this._isRtl();
-    this._lastSignature = `${lang}|${isRtl}|${this._activeTab}|${this._pickerOpenFor}|${this._config.weekday_groups.length}|${this._config.shabbat_groups.length}`;
+    this._lastSignature = `${lang}|${isRtl}|${this._activeTab}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.weekday_groups.length}|${this._config.shabbat_groups.length}`;
 
     const boundaries = this._getBoundaryTimes();
     const bodyHtml = this._renderGroupsList(this._activeTab, lang, boundaries);
@@ -1290,8 +1347,54 @@ class ModernScheduleCard extends HTMLElement {
           gap: 8px;
         }
 
+        .grp-title-row {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          min-width: 0;
+        }
+
         .grp-title {
           font-size: 0.92rem;
+          font-weight: 700;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .edit-name-btn {
+          width: 24px;
+          height: 24px;
+          border-radius: 6px;
+          border: 1px solid transparent;
+          background: transparent;
+          color: var(--msc-subtext);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          flex-shrink: 0;
+        }
+
+        .edit-name-btn:hover {
+          color: var(--msc-ui);
+          border-color: var(--msc-divider);
+          background: var(--msc-bg);
+        }
+
+        .edit-name-btn svg { width: 13px; height: 13px; fill: currentColor; }
+
+        .inline-name-input {
+          flex: 1;
+          min-width: 120px;
+          padding: 5px 8px;
+          border-radius: 8px;
+          border: 1px solid var(--msc-ui);
+          background: var(--msc-bg);
+          color: var(--msc-text);
+          font-family: inherit;
+          font-size: 0.88rem;
           font-weight: 700;
         }
 
@@ -1585,11 +1688,43 @@ class ModernScheduleCard extends HTMLElement {
         if (nextTab && nextTab !== this._activeTab) {
           this._activeTab = nextTab;
           this._pickerOpenFor = null;
+          this._editingNameFor = null;
+          if (this._config) this._saveLocalState(this._config);
           triggerHaptic(this, this._config.haptic, 'selection');
           this._renderStructure();
           this._updateState();
         }
       });
+    });
+
+    root.querySelectorAll('[data-edit-name]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this._editingNameFor = btn.dataset.editName;
+        this._renderStructure();
+        this._updateState();
+        const inp = this.shadowRoot.querySelector('.inline-name-input');
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      });
+    });
+
+    root.querySelectorAll('.inline-name-input').forEach((inp) => {
+      const commitName = () => {
+        this._renameGroup(inp.dataset.kind, Number(inp.dataset.idx), inp.value);
+      };
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitName();
+        } else if (e.key === 'Escape') {
+          this._editingNameFor = null;
+          this._renderStructure();
+          this._updateState();
+        }
+      });
+      inp.addEventListener('blur', commitName);
     });
 
     root.querySelectorAll('[data-all-kind]').forEach((btn) => {
@@ -1776,7 +1911,6 @@ class ModernScheduleCardEditor extends HTMLElement {
       after_out_offset_entity: config?.after_out_offset_entity || '',
       step_minutes: clamp(Number(config?.step_minutes) || 5, 1, 30),
       hour_step: clamp(Number(config?.hour_step) || 1, 1, 12),
-      commit_delay: clamp(Number(config?.commit_delay ?? 0), 0, 5000),
       show_times: config?.show_times !== false && config?.show_shabbat_times !== false,
       lock_on_issur_melacha: Boolean(config?.lock_on_issur_melacha),
       haptic: config?.haptic !== false,
@@ -1961,10 +2095,8 @@ class ModernScheduleCardEditor extends HTMLElement {
         .wrap { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
         .sec { border: 1px solid var(--divider-color, rgba(128,128,128,0.25)); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
         .sec-title { font-size: 0.86rem; font-weight: 700; color: var(--primary-color, #0284c7); }
-        .row-2, .row-3 { display: grid; gap: 10px; }
-        .row-2 { grid-template-columns: 1fr 1fr; }
-        .row-3 { grid-template-columns: repeat(3, 1fr); }
-        @media (max-width: 540px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 540px) { .row-2 { grid-template-columns: 1fr; } }
         .field { display: flex; flex-direction: column; gap: 4px; }
         .field label { font-size: 0.76rem; font-weight: 600; color: var(--secondary-text-color, #6b7280); }
         input[type="text"], input[type="number"], input[type="time"], select {
@@ -2061,7 +2193,7 @@ class ModernScheduleCardEditor extends HTMLElement {
             </div>
           </div>
 
-          <div class="row-3">
+          <div class="row-2">
             <div class="field">
               <label>${escapeHtml(t(lang, 'edStepMinutes'))}</label>
               <input type="number" id="cfg-step" min="1" max="30" value="${this._config.step_minutes}" />
@@ -2069,10 +2201,6 @@ class ModernScheduleCardEditor extends HTMLElement {
             <div class="field">
               <label>${escapeHtml(t(lang, 'edHourStep'))}</label>
               <input type="number" id="cfg-hstep" min="1" max="12" value="${this._config.hour_step}" />
-            </div>
-            <div class="field">
-              <label>${escapeHtml(t(lang, 'edCommitDelay'))}</label>
-              <input type="number" id="cfg-delay" min="0" max="5000" step="100" value="${this._config.commit_delay}" />
             </div>
           </div>
 
@@ -2133,7 +2261,6 @@ class ModernScheduleCardEditor extends HTMLElement {
     bindField('cfg-chout', 'chag_out_entity');
     bindField('cfg-step', 'step_minutes', (v) => clamp(Number(v) || 5, 1, 30));
     bindField('cfg-hstep', 'hour_step', (v) => clamp(Number(v) || 1, 1, 12));
-    bindField('cfg-delay', 'commit_delay', (v) => clamp(Number(v) ?? 0, 0, 5000));
     bindField('cfg-times', 'show_times', Boolean);
     bindField('cfg-lock', 'lock_on_issur_melacha', Boolean);
     bindField('cfg-haptic', 'haptic', Boolean);
@@ -2245,7 +2372,7 @@ if (!window.customCards.some((c) => c.type === 'modern-schedule-card')) {
     type: 'modern-schedule-card',
     name: 'Modern Schedule & Shabbat Timer Card',
     description:
-      'Lovelace schedule and Shabbat/Chag timer card with configurable before-in and after-out offsets, bulk and per-group toggles, and live scheduling.',
+      'Lovelace schedule and Shabbat/Chag timer card with earliest upcoming Shabbat/Chag boundary sync, inline group name editing, bulk & group toggles, and live scheduling.',
     preview: true,
     documentationURL: 'https://github.com/sharonoren1/modern-schedule-card',
   });

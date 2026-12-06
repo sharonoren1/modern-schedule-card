@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/orensharon)
 
-A modern, zero-dependency Lovelace **schedule & Shabbat timer card** for **Home Assistant**, featuring mobile-friendly time pickers, Jewish Calendar integration, relative candle-lighting and havdalah offsets, multi-window schedules, compact mode, RTL support, Sections View sizing, and a built-in Visual Editor.
+A modern, zero-dependency Lovelace **schedule & Shabbat/Chag timer card** for **Home Assistant**, combining **Regular Days** entity groups with **Shabbat & Chag (Issur Melacha)** scheduling, automatic earliest-boundary detection, global before-in and after-out offsets, bulk and per-group toggles, inline entity management, RTL support, Sections View sizing, and a built-in Visual Editor.
 
 If you find this card useful and want to support its ongoing development, feel free to buy me a coffee!
 
@@ -17,25 +17,15 @@ If you find this card useful and want to support its ongoing development, feel f
 
 ## Features
 
-- **Mobile-Friendly Time Pickers** — Adjust `input_datetime.*` and `time.*` entities using configurable minute steps (`+` / `−`), quick `-1h` / `+1h` hour nudges, or the native time picker input.
-- **Jewish Calendar & Issur Melacha Integration** — Displays live **Issur Melacha** vs. weekday status, optional candle-lighting and havdalah times bar, and optional control locking (`lock_on_issur_melacha`) while Issur Melacha is active.
-- **Fixed Clock Time & Relative Shabbat Offsets** — Configure each window's **ON** and **OFF** endpoints either as a fixed clock time (`input_datetime.*` / `time.*`) or as a minute offset (`number.*` / `input_number.*`) relative to candle lighting or havdalah (`before_in`, `after_in`, `before_out`, `after_out`) with live calculated clock previews.
-- **Multi-Window Schedules & Per-Window Toggles** — Add multiple schedule windows, toggle each window via an `input_boolean`, `switch`, or `automation` entity, and drag-and-drop to reorder windows in the Visual Editor.
-- **Target Entity Control** — Optional header power toggle and quick `more-info` access for a target entity (such as a water heater/boiler, switch, light, climate, fan, or `input_boolean`).
-- **Compact Mode** — Switch to a clean summary view (`compact: true`) displaying each window's schedule at a glance.
-- **Multi-Language & Full RTL Support** — Auto-detects Home Assistant's language (or set manually) with built-in translations for **English, Hebrew (עברית), Russian (Русский), French (Français), German (Deutsch), Spanish (Español), Italian (Italiano), and Dutch (Nederlands)** — for both the card and the Visual Editor.
-- **Home Assistant Sections View** — Implements `getGridOptions()` and `getCardSize()` for responsive dashboard layouts.
-- **Built-in Visual Editor** — Configure target entities, Jewish Calendar sensors, minute step, Shabbat lock, compact mode, language, and multi-window schedules directly from the UI.
-- **Pure CSS & SVG, Zero Dependencies** — Adapts to Home Assistant light/dark themes and CSS variables with optional haptic feedback.
-
----
-
-## Schedule Modes
-
-| Mode | Supported Entities | Behavior |
-| --- | --- | --- |
-| `fixed` *(default)* | `input_datetime.*`, `time.*` | Sets an exact clock time via `+` / `−` minute steps, `-1h` / `+1h` nudges, or the native time picker. |
-| `offset` | `number.*`, `input_number.*` | Sets a minute offset relative to `before_in`, `after_in`, `before_out`, or `after_out`, and previews the resulting clock time when candle-lighting / havdalah sensors are provided. |
+- **Dual-Tab Schedule (`Regular Days` & `Shabbat & Chag`)** — Separate daily/weekly group schedules from Shabbat & Chag rules in a clean segmented layout.
+- **Earliest Upcoming Shabbat or Chag Boundary** — Automatically detects your Home Assistant **Jewish Calendar** sensors (`issur_melacha`, candle lighting, havdalah, and optional Chag/Yom Tov sensors) and picks whichever upcoming event occurs first for both entry (`In`) and exit (`Out`).
+- **Global Before-In & After-Out Offsets** — Configure default minutes before entry (`before_in_minutes`) and after exit (`after_out_minutes`), or link `number.*` / `input_number.*` entities, with automatic weekday and midnight rollover.
+- **Entity Groups with Shared ON/OFF Day & Time** — Create multiple groups per tab, assign controllable entities (`light`, `switch`, `input_boolean`, `fan`) directly from the card or Visual Editor, and adjust ON/OFF days and times with hold-to-step minute and hour controls.
+- **Bulk & Per-Group Toggles + Inline Renaming** — Toggle all groups in a tab at once (`All Groups`) or toggle and rename individual groups directly on the card.
+- **Live Schedule Execution & Persistent State** — Evaluates active groups and triggers `turn_on` / `turn_off` at the scheduled day and time, with local state persistence across view switches and browser reloads.
+- **Optional Issur Melacha Lock** — Lock manual schedule changes while Issur Melacha is active (`lock_on_issur_melacha: true`).
+- **Multi-Language & Full RTL Support** — Auto-detects Home Assistant's language (or set manually) with built-in translations for **English**, **Hebrew (עברית)**, and **Russian (Русский)** — for both the card and the Visual Editor.
+- **Home Assistant Sections View** — Implements `getGridOptions()` and `getCardSize()` for native dashboard layouts.
 
 ---
 
@@ -46,7 +36,7 @@ If you find this card useful and want to support its ongoing development, feel f
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sharonoren1&repository=modern-schedule-card&category=plugin)
 
 1. Open **HACS** in Home Assistant.
-2. Search for **Modern Schedule Card**.
+2. Search for **Modern Schedule Card** (or add `https://github.com/sharonoren1/modern-schedule-card` as a custom Lovelace repository).
 3. Click **Download**.
 4. Reload your browser / Home Assistant app.
 
@@ -62,53 +52,45 @@ If you find this card useful and want to support its ongoing development, feel f
 
 ## Configuration
 
-You can configure the card completely via the **Visual Editor**, or using YAML:
-
-### Basic Fixed-Time Schedule Example
+You can configure the card completely via the **Visual Editor** (and manage groups/entities inline on the card), or using YAML:
 
 ```yaml
 type: custom:modern-schedule-card
-name: Boiler Schedule
-entity: switch.boiler_relay
-step_minutes: 5
+name: Shabbat & Lighting Schedule
 language: auto
-slots:
-  - name: Morning
-    enable_entity: input_boolean.boiler_morning_enabled
-    start_mode: fixed
-    start_entity: input_datetime.boiler_morning_on
-    end_mode: fixed
-    end_entity: input_datetime.boiler_morning_off
-```
-
-### Shabbat Timer & Relative Offset Example
-
-```yaml
-type: custom:modern-schedule-card
-name: Shabbat Lighting
-entity: switch.shabbat_lamp
+default_tab: shabbat
 issur_melacha_entity: binary_sensor.jewish_calendar_issur_melacha
-shabbat_start_entity: sensor.jewish_calendar_upcoming_candle_lighting
-shabbat_end_entity: sensor.jewish_calendar_upcoming_havdalah
-show_shabbat_times: true
-lock_on_issur_melacha: true
+shabbat_in_entity: sensor.jewish_calendar_upcoming_candle_lighting
+shabbat_out_entity: sensor.jewish_calendar_upcoming_havdalah
+before_in_minutes: 20
+after_out_minutes: 20
 step_minutes: 5
-slots:
-  - name: Friday Night
-    enable_entity: input_boolean.shabbat_friday_slot
-    start_mode: offset
-    start_offset_entity: input_number.shabbat_on_before_in
-    start_offset_ref: before_in
-    end_mode: offset
-    end_offset_entity: input_number.shabbat_off_after_in
-    end_offset_ref: after_in
-  - name: Motzei Shabbat
-    enable_entity: input_boolean.shabbat_motzei_slot
-    start_mode: fixed
-    start_entity: input_datetime.motzei_shabbat_on
-    end_mode: offset
-    end_offset_entity: input_number.shabbat_off_after_out
-    end_offset_ref: after_out
+hour_step: 1
+show_times: true
+lock_on_issur_melacha: false
+haptic: true
+weekday_groups:
+  - name: Morning Lights
+    enabled: true
+    entities:
+      - light.living_room
+      - switch.hallway_lamp
+    on_day: 0
+    on_time: "07:00"
+    off_day: 0
+    off_time: "08:00"
+shabbat_groups:
+  - name: Shabbat & Chag Lights
+    enabled: true
+    entities:
+      - light.living_room
+      - light.dining_area
+    on_day: 5
+    on_time: "16:30"
+    off_day: 6
+    off_time: "18:00"
+    use_before_in_offset: true
+    use_after_out_offset: true
 ```
 
 ---
@@ -119,34 +101,41 @@ slots:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `slots` | `list` | `[]` | List of schedule window objects (editable and reorderable from the Visual Editor). |
-| `name` | `string` | `""` | Optional card header title (falls back to target entity friendly name or default title). |
-| `entity` | `string` | `""` | Optional target entity (`switch`, `water_heater`, `light`, `input_boolean`, `climate`, `fan`) for header toggle and more-info. |
-| `issur_melacha_entity` | `string` | `""` | Optional Jewish Calendar `binary_sensor` or `sensor` indicating active Issur Melacha (`on` / `true` / `active`). |
-| `shabbat_start_entity` | `string` | `""` | Optional `sensor` providing candle lighting / Shabbat start time. |
-| `shabbat_end_entity` | `string` | `""` | Optional `sensor` providing havdalah / Shabbat end time. |
-| `show_shabbat_times` | `boolean` | `true` | Show candle lighting and havdalah times bar when available. |
-| `lock_on_issur_melacha` | `boolean` | `false` | Lock manual time/offset changes and guarded toggles while Issur Melacha is active. |
+| `name` | `string` | `""` | Optional card header title. |
+| `language` | `string` | `auto` | UI language: `auto`, `en`, `he`, `ru`. |
+| `default_tab` | `string` | `weekday` | Initial tab on load: `weekday` (Regular Days) or `shabbat` (Shabbat & Chag). |
+| `issur_melacha_entity` | `string` | Auto-detected | Jewish Calendar `binary_sensor` or `sensor` for active Issur Melacha. |
+| `shabbat_in_entity` | `string` | Auto-detected | `sensor` providing Shabbat candle-lighting time. |
+| `shabbat_out_entity` | `string` | Auto-detected | `sensor` providing Shabbat havdalah time. |
+| `chag_in_entity` | `string` | Auto-detected | Optional `sensor` providing Chag / Yom Tov start time. |
+| `chag_out_entity` | `string` | Auto-detected | Optional `sensor` providing Chag / Yom Tov end time. |
+| `before_in_minutes` | `number` | `20` | Minutes before earliest upcoming Shabbat/Chag entry (`In`). |
+| `after_out_minutes` | `number` | `20` | Minutes after earliest upcoming Shabbat/Chag exit (`Out`). |
+| `before_in_offset_entity` | `string` | `""` | Optional `number.*` / `input_number.*` entity overriding `before_in_minutes`. |
+| `after_out_offset_entity` | `string` | `""` | Optional `number.*` / `input_number.*` entity overriding `after_out_minutes`. |
 | `step_minutes` | `number` | `5` | Minute increment/decrement step (`1`–`30`) for `+` / `−` buttons. |
-| `compact` | `boolean` | `false` | Display a compact summary line per window instead of full picker controls. |
+| `hour_step` | `number` | `1` | Hour step (`1`–`12`) for quick hour adjustment buttons. |
+| `show_times` | `boolean` | `true` | Show the `In` / `Out` times bar when viewing the Shabbat & Chag tab. |
+| `lock_on_issur_melacha` | `boolean` | `false` | Lock schedule modifications while Issur Melacha is active. |
 | `haptic` | `boolean` | `true` | Trigger subtle haptic feedback on interactions. |
-| `language` | `string` | `auto` | UI language: `auto`, `en`, `he`, `ru`, `fr`, `de`, `es`, `it`, `nl`. |
 | `rtl` | `auto \| boolean` | `auto` | Force RTL (`true` / `false`) or auto-detect from language / Home Assistant direction. |
+| `weekday_groups` | `list` | `[]` | List of schedule groups for Regular Days. |
+| `shabbat_groups` | `list` | `[]` | List of schedule groups for Shabbat & Chag. |
 
-### Per-Slot (`slots`) Options
+### Group Options (`weekday_groups` & `shabbat_groups`)
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | `Window <n>` | Display name for the schedule window. |
-| `enable_entity` | `string` | `""` | Optional `input_boolean`, `switch`, or `automation` entity toggling this window. |
-| `start_mode` | `string` | `fixed` | Turn-ON mode: `fixed` or `offset`. |
-| `start_entity` | `string` | `""` | Time entity (`input_datetime.*` / `time.*`) when `start_mode` is `fixed`. |
-| `start_offset_entity` | `string` | `""` | Minutes entity (`number.*` / `input_number.*`) when `start_mode` is `offset`. |
-| `start_offset_ref` | `string` | `before_in` | Reference point for turn-ON offset: `before_in`, `after_in`, `before_out`, `after_out`. |
-| `end_mode` | `string` | `fixed` | Turn-OFF mode: `fixed` or `offset`. |
-| `end_entity` | `string` | `""` | Time entity (`input_datetime.*` / `time.*`) when `end_mode` is `fixed`. |
-| `end_offset_entity` | `string` | `""` | Minutes entity (`number.*` / `input_number.*`) when `end_mode` is `offset`. |
-| `end_offset_ref` | `string` | `after_in` | Reference point for turn-OFF offset: `before_in`, `after_in`, `before_out`, `after_out`. |
+| `name` | `string` | `Group <n>` | Display name for the group (editable inline on the card or in the editor). |
+| `enabled` | `boolean` | `true` | Whether the group schedule is active. |
+| `enable_entity` | `string` | `""` | Optional `input_boolean`, `switch`, or `automation` controlling group state. |
+| `entities` | `list` | `[]` | Controllable entities (`light`, `switch`, `input_boolean`, `fan`) turned ON and OFF together. |
+| `on_day` | `number` | `0` (`5` for Shabbat) | Day of week (`0` = Sun … `6` = Sat) for turn-ON. |
+| `on_time` | `string` | `"07:00"` | `HH:MM` clock time for turn-ON (when not anchored to Shabbat/Chag offset). |
+| `off_day` | `number` | `0` (`6` for Shabbat) | Day of week (`0` = Sun … `6` = Sat) for turn-OFF. |
+| `off_time` | `string` | `"08:00"` | `HH:MM` clock time for turn-OFF (when not anchored to Shabbat/Chag offset). |
+| `use_before_in_offset` | `boolean` | `true` (Shabbat tab) | Anchor ON day & time to `earliest In − before_in_minutes`. |
+| `use_after_out_offset` | `boolean` | `true` (Shabbat tab) | Anchor OFF day & time to `earliest Out + after_out_minutes`. |
 
 ---
 

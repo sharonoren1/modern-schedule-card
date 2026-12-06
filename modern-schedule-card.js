@@ -23,6 +23,9 @@ const TRANSLATIONS = {
   en: {
     issurActive: 'Issur Melacha',
     chol: 'Weekday',
+    modeShabbat: 'Shabbat',
+    modeChag: 'Chag',
+    modeAuto: 'Auto',
     shabbatIn: 'In',
     shabbatOut: 'Out',
     minShort: 'm',
@@ -46,6 +49,7 @@ const TRANSLATIONS = {
     edOptionalName: 'Shabbat Timer Card',
     edLanguage: 'Language',
     edAuto: 'Auto (Home Assistant)',
+    edEventMode: 'Event Mode',
     edIssurEntity: 'Issur Melacha Sensor (Jewish Calendar)',
     edShabbatInEntity: 'Shabbat In Sensor (Candle Lighting)',
     edShabbatOutEntity: 'Shabbat Out Sensor (Havdalah)',
@@ -78,6 +82,9 @@ const TRANSLATIONS = {
   he: {
     issurActive: 'איסור מלאכה',
     chol: 'חול',
+    modeShabbat: 'שבת',
+    modeChag: 'חג',
+    modeAuto: 'אוטומטי',
     shabbatIn: 'כניסה',
     shabbatOut: 'יציאה',
     minShort: 'דק׳',
@@ -101,6 +108,7 @@ const TRANSLATIONS = {
     edOptionalName: 'שעון שבת וחג',
     edLanguage: 'שפה',
     edAuto: 'אוטומטי (Home Assistant)',
+    edEventMode: 'מצב אירוע (שבת / חג / אוטומטי)',
     edIssurEntity: 'חיישן איסור מלאכה (Jewish Calendar)',
     edShabbatInEntity: 'חיישן כניסת שבת (Candle Lighting)',
     edShabbatOutEntity: 'חיישן צאת שבת (Havdalah)',
@@ -133,6 +141,9 @@ const TRANSLATIONS = {
   ru: {
     issurActive: 'Исур Мелаха',
     chol: 'Будни',
+    modeShabbat: 'Шаббат',
+    modeChag: 'Хаг',
+    modeAuto: 'Авто',
     shabbatIn: 'Вход',
     shabbatOut: 'Выход',
     minShort: 'м',
@@ -156,6 +167,7 @@ const TRANSLATIONS = {
     edOptionalName: 'Таймер Шаббата и Хага',
     edLanguage: 'Язык',
     edAuto: 'Авто (Home Assistant)',
+    edEventMode: 'Режим события',
     edIssurEntity: 'Датчик Исур Мелаха (Jewish Calendar)',
     edShabbatInEntity: 'Датчик входа Шаббата',
     edShabbatOutEntity: 'Датчик выхода Шаббата',
@@ -379,13 +391,22 @@ function parseBoundaryTimestamp(stateObj) {
   return null;
 }
 
-function pickEarliestBoundary(shabbatBoundary, chagBoundary) {
-  const candidates = [shabbatBoundary, chagBoundary].filter(Boolean);
-  if (!candidates.length) return null;
+function pickBoundaryByMode(mode, shabbatBoundary, chagBoundary) {
+  if (mode === 'shabbat') {
+    return { boundary: shabbatBoundary, kind: 'shabbat' };
+  }
+  if (mode === 'chag') {
+    return { boundary: chagBoundary || shabbatBoundary, kind: chagBoundary ? 'chag' : 'shabbat' };
+  }
+  const candidates = [
+    shabbatBoundary ? { boundary: shabbatBoundary, kind: 'shabbat' } : null,
+    chagBoundary ? { boundary: chagBoundary, kind: 'chag' } : null,
+  ].filter(Boolean);
+  if (!candidates.length) return { boundary: null, kind: 'shabbat' };
   const nowTs = Date.now() - 15 * 60000;
-  const upcoming = candidates.filter((c) => c.ts >= nowTs).sort((a, b) => a.ts - b.ts);
+  const upcoming = candidates.filter((c) => c.boundary.ts >= nowTs).sort((a, b) => a.boundary.ts - b.boundary.ts);
   if (upcoming.length) return upcoming[0];
-  return candidates.sort((a, b) => Math.abs(a.ts - Date.now()) - Math.abs(b.ts - Date.now()))[0];
+  return candidates.sort((a, b) => Math.abs(a.boundary.ts - Date.now()) - Math.abs(b.boundary.ts - Date.now()))[0];
 }
 
 function normalizeGroup(grp = {}, idx = 0) {
@@ -459,6 +480,7 @@ class ModernScheduleCard extends HTMLElement {
     return {
       name: '',
       language: 'auto',
+      event_mode: 'auto',
       issur_melacha_entity: jc.issur,
       shabbat_in_entity: jc.shabbatIn,
       shabbat_out_entity: jc.shabbatOut,
@@ -500,10 +522,14 @@ class ModernScheduleCard extends HTMLElement {
         ? config.weekday_groups
         : [];
 
+    const rawMode = String(config?.event_mode || 'auto').toLowerCase();
+    const eventMode = ['shabbat', 'chag', 'auto'].includes(rawMode) ? rawMode : 'auto';
+
     this._config = {
       ...(config?.type ? { type: config.type } : {}),
       name: config?.name || config?.title || '',
       language: config?.language || 'auto',
+      event_mode: eventMode,
       issur_melacha_entity: config?.issur_melacha_entity || '',
       shabbat_in_entity: config?.shabbat_in_entity || '',
       shabbat_out_entity: config?.shabbat_out_entity || '',
@@ -540,6 +566,9 @@ class ModernScheduleCard extends HTMLElement {
       if (Number.isFinite(Number(saved.after_out_minutes))) {
         this._config.after_out_minutes = Number(saved.after_out_minutes);
       }
+      if (saved.event_mode && ['shabbat', 'chag', 'auto'].includes(saved.event_mode)) {
+        this._config.event_mode = saved.event_mode;
+      }
     }
 
     this._rendered = false;
@@ -562,7 +591,7 @@ class ModernScheduleCard extends HTMLElement {
       if (!this._config.chag_out_entity && jc.chagOut) this._config.chag_out_entity = jc.chagOut;
       this._jcApplied = true;
     }
-    const sig = `${this._getLang()}|${this._isRtl()}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.shabbat_groups.length}`;
+    const sig = `${this._getLang()}|${this._isRtl()}|${this._config.event_mode}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.shabbat_groups.length}`;
     if (!this._rendered || sig !== this._lastSignature) {
       this._renderStructure();
     }
@@ -620,14 +649,19 @@ class ModernScheduleCard extends HTMLElement {
       ? parseBoundaryTimestamp(this._hass?.states?.[this._config.shabbat_out_entity])
       : null;
 
-    const activeIn = pickEarliestBoundary(shabbatIn, chagIn);
-    const activeOut = pickEarliestBoundary(shabbatOut, chagOut);
+    const mode = this._config.event_mode || 'auto';
+    const pickedIn = pickBoundaryByMode(mode, shabbatIn, chagIn);
+    const pickedOut = pickBoundaryByMode(mode, shabbatOut, chagOut);
+
+    const activeIn = pickedIn.boundary;
+    const activeOut = pickedOut.boundary;
 
     return {
       inTime: activeIn ? { hour: activeIn.hour, minute: activeIn.minute } : null,
       outTime: activeOut ? { hour: activeOut.hour, minute: activeOut.minute } : null,
       inFull: activeIn,
       outFull: activeOut,
+      activeKind: pickedIn.kind || pickedOut.kind || 'shabbat',
     };
   }
 
@@ -649,7 +683,7 @@ class ModernScheduleCard extends HTMLElement {
 
   _getStorageKey() {
     const base = this._config?.name || this._config?.title || 'shabbat';
-    return `msc_shabbat_v1_${encodeURIComponent(String(base))}`;
+    return `msc_shabbat_v2_${encodeURIComponent(String(base))}`;
   }
 
   _saveLocalState(cfg) {
@@ -658,6 +692,7 @@ class ModernScheduleCard extends HTMLElement {
         shabbat_groups: cfg.shabbat_groups,
         before_in_minutes: cfg.before_in_minutes,
         after_out_minutes: cfg.after_out_minutes,
+        event_mode: cfg.event_mode,
       }));
     } catch (_) {}
   }
@@ -688,6 +723,20 @@ class ModernScheduleCard extends HTMLElement {
     this._renderStructure();
     this._updateState();
     fireEvent(this, 'config-changed', { config: nextConfig });
+  }
+
+  _cycleEventMode() {
+    if (this._isLocked()) {
+      triggerHaptic(this, this._config.haptic, 'failure');
+      return;
+    }
+    const order = ['auto', 'shabbat', 'chag'];
+    const cur = this._config.event_mode || 'auto';
+    const nextMode = order[(order.indexOf(cur) + 1) % order.length];
+    triggerHaptic(this, this._config.haptic, 'selection');
+    this._emitConfigUpdate((cfg) => {
+      cfg.event_mode = nextMode;
+    });
   }
 
   _evaluateDueSchedules() {
@@ -1107,7 +1156,7 @@ class ModernScheduleCard extends HTMLElement {
     if (!this._config) return;
     const lang = this._getLang();
     const isRtl = this._isRtl();
-    this._lastSignature = `${lang}|${isRtl}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.shabbat_groups.length}`;
+    this._lastSignature = `${lang}|${isRtl}|${this._config.event_mode}|${this._pickerOpenFor}|${this._editingNameFor}|${this._config.shabbat_groups.length}`;
 
     const boundaries = this._getBoundaryTimes();
     const bodyHtml = this._renderGroupsList(lang, boundaries);
@@ -1154,6 +1203,35 @@ class ModernScheduleCard extends HTMLElement {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+        }
+
+        .top-badges {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+
+        .mode-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 0.74rem;
+          font-weight: 700;
+          padding: 4px 10px;
+          border-radius: 999px;
+          border: 1px solid var(--msc-divider);
+          background: var(--msc-surface);
+          color: var(--msc-text);
+          cursor: pointer;
+          font-family: inherit;
+          white-space: nowrap;
+        }
+
+        .mode-btn.is-chag {
+          border-color: rgba(217, 119, 6, 0.45);
+          background: var(--msc-shabbat-soft);
+          color: #b45309;
         }
 
         .status-pill {
@@ -1543,10 +1621,13 @@ class ModernScheduleCard extends HTMLElement {
       <ha-card dir="${isRtl ? 'rtl' : 'ltr'}">
         <div class="top-bar">
           <h2 class="card-title" id="card-title"></h2>
-          <span class="status-pill" id="status-pill" style="display:none;">
-            ${ICONS.candle}
-            <span id="status-pill-text"></span>
-          </span>
+          <div class="top-badges">
+            <button type="button" class="mode-btn" id="mode-btn"></button>
+            <span class="status-pill" id="status-pill" style="display:none;">
+              ${ICONS.candle}
+              <span id="status-pill-text"></span>
+            </span>
+          </div>
         </div>
 
         <div class="times-strip" id="times-strip">
@@ -1571,6 +1652,10 @@ class ModernScheduleCard extends HTMLElement {
 
   _bindEvents() {
     const root = this.shadowRoot;
+
+    root.getElementById('mode-btn')?.addEventListener('click', () => {
+      this._cycleEventMode();
+    });
 
     root.querySelectorAll('[data-edit-name]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1702,6 +1787,21 @@ class ModernScheduleCard extends HTMLElement {
       titleEl.textContent = this._config.name || t(lang, 'edOptionalName');
     }
 
+    const boundaries = this._getBoundaryTimes();
+    const modeBtn = root.getElementById('mode-btn');
+    if (modeBtn) {
+      const configuredMode = this._config.event_mode || 'auto';
+      const activeKind = configuredMode === 'auto' ? boundaries.activeKind : configuredMode;
+      const modeText =
+        configuredMode === 'auto'
+          ? `${t(lang, 'modeAuto')}: ${activeKind === 'chag' ? t(lang, 'modeChag') : t(lang, 'modeShabbat')}`
+          : activeKind === 'chag'
+            ? t(lang, 'modeChag')
+            : t(lang, 'modeShabbat');
+      modeBtn.textContent = modeText;
+      modeBtn.classList.toggle('is-chag', activeKind === 'chag');
+    }
+
     const isIssur = this._isIssurMelachaActive();
     const isLocked = this._isLocked();
     if (card) {
@@ -1720,7 +1820,6 @@ class ModernScheduleCard extends HTMLElement {
       }
     }
 
-    const boundaries = this._getBoundaryTimes();
     const strip = root.getElementById('times-strip');
     const inLbl = root.getElementById('in-time-label');
     const outLbl = root.getElementById('out-time-label');
@@ -1755,10 +1854,14 @@ class ModernScheduleCardEditor extends HTMLElement {
         ? config.weekday_groups
         : [];
 
+    const rawMode = String(config?.event_mode || 'auto').toLowerCase();
+    const eventMode = ['shabbat', 'chag', 'auto'].includes(rawMode) ? rawMode : 'auto';
+
     this._config = {
       ...(config?.type ? { type: config.type } : {}),
       name: config?.name || '',
       language: config?.language || 'auto',
+      event_mode: eventMode,
       issur_melacha_entity: config?.issur_melacha_entity || '',
       shabbat_in_entity: config?.shabbat_in_entity || '',
       shabbat_out_entity: config?.shabbat_out_entity || '',
@@ -1990,9 +2093,19 @@ class ModernScheduleCardEditor extends HTMLElement {
             </div>
           </div>
 
-          <div class="field">
-            <label>${escapeHtml(t(lang, 'edIssurEntity'))}</label>
-            ${this._selectSingle(['binary_sensor', 'sensor'], this._config.issur_melacha_entity, t(lang, 'edNone'), 'id="cfg-issur"')}
+          <div class="row-2">
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edEventMode'))}</label>
+              <select id="cfg-emode">
+                <option value="auto" ${this._config.event_mode === 'auto' ? 'selected' : ''}>${escapeHtml(t(lang, 'modeAuto'))}</option>
+                <option value="shabbat" ${this._config.event_mode === 'shabbat' ? 'selected' : ''}>${escapeHtml(t(lang, 'modeShabbat'))}</option>
+                <option value="chag" ${this._config.event_mode === 'chag' ? 'selected' : ''}>${escapeHtml(t(lang, 'modeChag'))}</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t(lang, 'edIssurEntity'))}</label>
+              ${this._selectSingle(['binary_sensor', 'sensor'], this._config.issur_melacha_entity, t(lang, 'edNone'), 'id="cfg-issur"')}
+            </div>
           </div>
 
           <div class="row-2">
@@ -2089,6 +2202,7 @@ class ModernScheduleCardEditor extends HTMLElement {
         }, 0);
       });
     }
+    bindField('cfg-emode', 'event_mode');
     bindField('cfg-issur', 'issur_melacha_entity');
     bindField('cfg-bin', 'before_in_minutes', Number);
     bindField('cfg-aout', 'after_out_minutes', Number);
@@ -2194,7 +2308,7 @@ if (!window.customCards.some((c) => c.type === 'modern-schedule-card')) {
     type: 'modern-schedule-card',
     name: 'Modern Schedule & Shabbat Timer Card',
     description:
-      'Lovelace Shabbat & Chag timer card with read-only group entity chips, offset scheduling, bulk & per-group toggles, and duration summary.',
+      'Lovelace Shabbat & Chag timer card with Shabbat/Chag mode selector, read-only group entity chips, offset scheduling, bulk & per-group toggles, and duration summary.',
     preview: true,
     documentationURL: 'https://github.com/sharonoren1/modern-schedule-card',
   });
